@@ -569,6 +569,19 @@
       ]
     },
     {
+      "id": "blog-publish",
+      "group": "mine",
+      "title": "blog-publish",
+      "description": "`publish: ready` 논문 노트와 그림만 origin/master 위 커밋 하나로 블로그에 올린다. 목록을 먼저 보여 주고 사용자 확인 뒤에만 push. 트리거 — 올려, 블로그에 올려, publish. Hermes(개인 비서)용.",
+      "items": [
+        {
+          "harness": "hermes",
+          "dest": "skills/blog-publish",
+          "src": "sources/skills/blog-publish"
+        }
+      ]
+    },
+    {
       "id": "research-deck",
       "group": "mine",
       "title": "research-deck",
