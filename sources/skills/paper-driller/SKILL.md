@@ -46,7 +46,7 @@ does not exist, stop and say so. Use whatever web and PDF tools the current harn
    `$VAULT/Public/**/*.md`의 `URL`과 비교한다. 같은 논문 노트가 있으면 새로 만들지 않고 갱신한다.
    갱신 전에 원본을 임시 파일로 복사해 두고(검사의 `--previous`), `AUTO:body` 안만 다시 쓴다.
    메모 칸 내용, 사람 소유 frontmatter(`Reading-Status`, `Read-Depth`, `publish` 등), `AUTO:body` 밖은 글자 하나 바꾸지 않는다.
-   `$VAULT/_archive/wiki-v1/`에 같은 논문의 옛 노트가 있으면 참고 자료로만 읽는다(사람이 쓴 메모가 있으면 새 노트의 해당 절 메모 칸으로 옮긴다).
+   `$VAULT/_archive/wiki-v1/`에 같은 논문의 옛 노트가 있으면 참고 자료로만 읽는다(사람이 쓴 메모가 있으면 새 노트의 해당 절 메모 callout `> [!memo] 메모` 아래에 줄마다 `> `를 붙여 옮긴다).
 2. **원문 수집.** 전문을 목표로 끝까지 읽는다(긴 PDF는 쪽 범위로 나눠서). 확보 범위를 `source-coverage`에 정직하게 적는다:
    `fulltext | section-extract | abstract-only | unknown`. 초록·검색 결과·웹 요약은 전문이 아니다.
 3. **도표 목록(manifest).** 쓰기 전에 원문의 Figure/Table 전체를 임시 JSON으로 만든다

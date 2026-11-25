@@ -88,18 +88,23 @@ paper-digest의 Implication 줄과 📎 링크는 쓰지 않는다. 대신 문�
 
 ## 4. 메모 칸
 
-`BibTeX`를 뺀 모든 절의 끝에 정확히 한 쌍:
+`BibTeX`를 뺀 모든 절의 끝에 정확히 하나, Obsidian callout으로 둔다. 앞뒤에 빈 줄을 둔다:
 
 ```markdown
-<!-- 메모 --><!-- /메모 -->
+> [!memo] 메모
 ```
 
-비어 있으면 Obsidian 읽기 화면과 블로그에 안 보인다. 사람이 두 표시 사이에 쓰면 그 자리에 보인다.
+사람은 그 아래에 `> `로 시작하는 줄을 이어 쓴다. callout 안에 다른 callout(`> > [!NOTE]`), 목록, 링크를 써도 된다.
+callout 바로 다음 줄을 비워야 한다. 비우지 않으면 다음 글이 메모 안으로 붙는다(검사기 `MEMO_GAP`).
+빈 메모 칸도 읽기 화면에 "메모" 상자로 보인다.
+옛 형식 `<!-- 메모 --><!-- /메모 -->`은 검사에서 실패한다(`MEMO_LEGACY`). `paper_note.py memo-callout NOTE`가 내용을 그대로 둔 채 callout으로 바꾼다.
 노트를 다시 생성할 때 메모 칸 내용은 그대로 옮긴다(검사기 `--previous`가 확인).
 
 ## 5. frontmatter 17키
 
 정확히 이 순서, 한 줄에 `키: 값`, 중첩·목록 금지. 빈 값은 `키:`.
+예외: 사람이 Obsidian에서 목록 속성(`Reading-Status`, `Read-Depth`, `Topic`, `linked-bases`)을 고치면 Obsidian이 `키:` 다음 줄에 `  - 값` 목록으로 바꿔 저장한다. 검사기는 이 네 키에서만 이 목록 형식을 허용한다. 스킬이 새로 쓸 때는 한 줄로 쓰고, 다시 생성할 때 사람이 바꾼 값과 형식은 그대로 둔다.
+frontmatter의 모든 `[[링크]]`는 실제로 있는 파일을 가리켜야 한다(검사기 `FM_LINK`).
 
 | 키 | 값 | 누가 정하나 |
 |---|---|---|
@@ -114,7 +119,7 @@ paper-digest의 Implication 줄과 📎 링크는 쓰지 않는다. 대신 문�
 | `Comment` | 문제 한 구절 + 결과 한 구절 | 스킬 |
 | `URL` | 원문 주소 하나(arXiv면 `https://arxiv.org/abs/<id>`) | 스킬 |
 | `Category` | 확실할 때만 | 스킬 |
-| `linked-bases` | 확실할 때만, 예 `"[[Papers.base]]"` | 스킬 |
+| `linked-bases` | 확실할 때만. `$VAULT/_wiki/bases/` 안에 실제로 있는 `.base` 이름만, 예 `"[[Architecture.base]]"`. 맞는 base가 없으면 비운다. 새 `.base`를 만들지 않는다 | 스킬 |
 | `Lab` | 확실할 때만 | 스킬 |
 | `template-id` | `general-v2` | 스킬 |
 | `source-coverage` | `fulltext \| section-extract \| abstract-only \| unknown` | 스킬 |
@@ -158,7 +163,7 @@ Review-Date: "2026-11-24"
 Comment: "Transformer에 깊이 방향 재귀를 넣어 일반화를 높임"
 URL: "https://arxiv.org/abs/1807.03819"
 Category: "Architecture"
-linked-bases: "[[Papers.base]]"
+linked-bases: "[[Architecture.base]]"
 Lab:
 template-id: general-v2
 source-coverage: fulltext
@@ -171,17 +176,20 @@ publish: draft
 ## 개요
 … 한 문단 …
 **핵심**: …
-<!-- 메모 --><!-- /메모 -->
+
+> [!memo] 메모
 
 ## 배경과 문제
 …
-<!-- 메모 --><!-- /메모 -->
+
+> [!memo] 메모
 
 ## 방법과 벤치마크 구성
 …
 ### 지표
 - …
-<!-- 메모 --><!-- /메모 -->
+
+> [!memo] 메모
 
 ## 주요 결과
 | 주장 | 근거 | 수치·조건 |
@@ -193,15 +201,18 @@ publish: draft
 …
 ### 나머지 도표
 - Figure 1 — … (§2)
-<!-- 메모 --><!-- /메모 -->
+
+> [!memo] 메모
 
 ## 한계와 주의
 …
-<!-- 메모 --><!-- /메모 -->
+
+> [!memo] 메모
 
 ## Wiki 연결
 - [[Looped Transformers for Length Generalization]] — 같은 재귀 아이디어의 길이 일반화 판
-<!-- 메모 --><!-- /메모 -->
+
+> [!memo] 메모
 
 ## BibTeX
 ```bibtex
