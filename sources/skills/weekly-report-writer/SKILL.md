@@ -3,7 +3,7 @@ name: weekly-report-writer
 description: Automatically generate academic-style weekly research reports by analyzing Git changes in the current project directory with iterative quality improvement
 ---
 
-# Weekly Report Writer (v2 - Iterative)
+# Weekly Report Writer
 
 ## Harness Compatibility (Claude Code / Codex)
 

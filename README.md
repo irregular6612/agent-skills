@@ -125,7 +125,7 @@ agent-skills/
 |---|---|---|---|
 | `paper-banana` | 엔진: [llmsresearch/paperbanana](https://github.com/llmsresearch/paperbanana) `v0.3.0` (2026-06-12). SKILL.md는 [iamseungpil/claude-for-dslab](https://github.com/iamseungpil/claude-for-dslab) `skills/paper-banana` (`caaf816`, 2026-04-23)와 일부 겹침 | 엔진 MIT | 에이전트 슬롯별 모델 지정과 Gemini 등급표, 슬롯 값 `provider:model`로 provider 섞기, `codex`·`codex_imagen` provider 추가, `claude_code` provider를 사용자 설정·MCP 없이 격리, 이미지 기본값 `gemini-3-pro-image`, `show-config`에 슬롯별 provider 표시. 엔진은 런타임 파일만 snapshot (자세히는 skill의 "출처와 로컬 수정") |
 | `latex-publication` | claude-for-dslab `skills/academic-latex-pipeline` + `skills/latex-project-manager` (`2f85afa`, 2026-03-06). 함께 합친 `latex-korean-setup`은 출처 불명 | 선언 없음 | 세 skill을 서브커맨드 5개(`:setup`, `:inject`, `:build`, `:structure`, `:push`)로 통합. `build_template.py`는 `build_legacy.py`로 그대로 두고 감쌈. 한글(kotex/xeCJK) 셋업, MD→TeX 주입 파이프라인과 subagent 3개, Overleaf 호환 참고 추가 |
-| `iterative-academic-writer` | claude-for-dslab `skills/iterative-academic-writer` (`185cccb`, 2026-01-07) → 이후 `iterative-academic-writing` (`497b3db`~`47e7164`). 정확한 기준 커밋은 확인 못 함 | 선언 없음 | 한국어로 다시 씀, 문서 종류를 먼저 정하는 Pre-Phase 0, Critic·Fact-Checker를 격리된 병렬 subagent로, 25개 원칙과 Insight Narrative Score, SoP·제안서 가이드, `evals/` 점검 스크립트 (변경 이력: `references/changelog.md`) |
+| `iterative-academic-writer` | claude-for-dslab `skills/iterative-academic-writer` (`185cccb`, 2026-01-07) → 이후 `iterative-academic-writing` (`497b3db`~`47e7164`). 정확한 기준 커밋은 확인 못 함 | 선언 없음 | 한국어로 다시 씀, 문서 종류를 먼저 정하는 Pre-Phase 0, Critic·Fact-Checker를 격리된 병렬 subagent로, 25개 원칙과 Insight Narrative Score, SoP·제안서 가이드, `evals/` 점검 스크립트 (변경 이력은 git log) |
 | `paper-readability-review` | claude-for-dslab `skills/paper-readability-review` (`1294d1d`, 2026-04-28) | 선언 없음 | 근거 층위 추가, 가독성·학회 리뷰를 격리된 두 에이전트로 분리(10개 기준 100점), 여러 학회 리뷰를 한 PDF에, 선택 심층 분석 절, 블라인드 `claude -p` 모드 통합 |
 | `weekly-report-writer` | claude-for-dslab `skills/weekly-report-writer` (`0dcc1b7`, 2026-01-06) | 선언 없음 | Claude Code·Codex 겸용 절 추가 (`CLAUDE.md`→`AGENTS.md`, Task 도구 호출 표현 일반화) |
 | `korean-scholarship-search` | [NomaDamas/k-skill](https://github.com/NomaDamas/k-skill) `korean-scholarship-search/` (`68e6829`, 2026-04-18) | MIT | 없음 (원본 그대로) |
@@ -135,6 +135,8 @@ agent-skills/
 | `research-agents` | report-planner (`214c6ab`), report-reviewer (`0dcc1b7`) ← claude-for-dslab | 선언 없음 | frontmatter 구분자만 바꿈 |
 | `iterative-academic-writer`의 `academic-reviewer` | claude-for-dslab academic-reviewer (`185cccb`, 2026-01-07) | 선언 없음 | 전면 재작성 (26줄 계약형 지시문) |
 
+- paper-banana 엔진 갱신 절차: upstream을 clone해 새 태그 위에 위 로컬 수정을 다시 얹고, upstream 테스트 전체와 `engine/tests/test_local_vlm_targets.py`를 돌립니다. v0.3.0에서는 upstream 자체 실패 7건(환경 의존)이 수정 전후 같았습니다. snapshot에는 `paperbanana/ mcp_server/ prompts/ data/ configs/ pyproject.toml server.json LICENSE README.md .env.example`만 넣고, `uv lock` 뒤 `uv sync --extra mcp --extra pdf`로 실행 환경을 다시 만듭니다.
+- 이력은 git으로 관리합니다. 각 skill의 SKILL.md에는 실행에 필요한 내용만 둡니다.
 - claude-for-dslab 저장소에는 LICENSE 파일이 없습니다. 이 저장소를 공개 배포 기준으로 쓸 때는 원작자에게 사용 조건을 확인하는 것이 안전합니다.
 - 직접 만든 것: aha, blog-publish, book-qa-note, ditto-writer, gist-library-room-booking, lab-claude, lost-me(+subagent 5개), paper-driller, paper-radar, paper-understand, research-deck, research-proposal, vault-wiki, latex-publication의 subagent 3개. 각 skill 파일과 위 upstream들, 설치된 외부 저장소 16개를 비교해 겹치는 내용을 찾지 못한 것을 근거로 했습니다.
 

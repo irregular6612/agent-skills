@@ -191,6 +191,6 @@ python3 $S/blind_score.py --targets "$WD/vN.json" "$WD/blind_rN_anthropic.md" "$
 - `references/formats.md` — **길이 상한 표**, 작업 폴더, BRIEF 템플릿, writer_rN 구성, 블라인드 보고서, CHANGELOG 점수표.
 - `profiles/<name>/` — 저장된 프로필 (meta.yaml · profile.md · evidence.md · sample.md · counts.json).
   현재: `juhyeon-en-academic` (영어 학술 과제, 135단어, 신뢰도 low) ·
-  `juhyeon-ko-academic` (한국어 연구 요약·철학 에세이·법 리포트 3편, 1,331어절 + holdout 367어절, 신뢰도 high, 2026-10-14 재분석; 이전 판 `_prev/`).
+  `juhyeon-ko-academic` (한국어 연구 요약·철학 에세이·법 리포트 3편, 1,331어절 + holdout 367어절, 신뢰도 high).
 
 필요: `python-docx`, `lxml`, Codex CLI, LibreOffice (docx 렌더).

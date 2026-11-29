@@ -19,7 +19,7 @@ Role names in this document describe workflows. Claude uses its registered Markd
 
 # LaTeX Publication — 통합 출판 워크플로
 
-학술 LaTeX 문서 출판의 5개 워크플로를 한 스킬에서 라우팅합니다. 기존 3개 스킬(`academic-latex-pipeline`, `latex-korean-setup`, `latex-project-manager`)을 통합한 결과물.
+학술 LaTeX 문서 출판의 5개 워크플로를 한 스킬에서 라우팅합니다.
 
 ## 사용자 의도 → 서브커맨드 라우팅 표
 
@@ -95,30 +95,7 @@ latex-texlive: 2025
 상세는 `references/bibtex-rules.md`.
 
 ### .gitignore 패턴
-`templates/gitignore` 사용. 3개 구 스킬의 합집합.
-
-## 비활성 legacy 플러그인 배포
-
-현재 SSOT는 양 harness의 item symlink다. 별도 플러그인 사본은 setup 입력이 아니다.
-아래 script는 명시적으로 별도 배포를 요청받은 경우에만 쓰는 legacy export다.
-
-| | 경로 | 역할 |
-|---|---|---|
-| 원본 | `${SKILL_ROOT}` | 작업본. 여기서 고친다 |
-| 배포 사본 | `<marketplace>/plugins/academic-writing/skills/latex-publication` | 플러그인 배포용 |
-
-**손으로 rsync 하지 말 것.** export는 경로 규약을 한 번 치환한다.
-
-| | 원본 | 배포 사본 |
-|---|---|---|
-| 경로 규약 | `${SKILL_ROOT}/...` | `${CLAUDE_PLUGIN_ROOT}/skills/latex-publication/...` |
-
-```bash
-bash scripts/sync_plugin.sh --dest <명시적-배포-디렉터리> --dry-run
-bash scripts/sync_plugin.sh --dest <명시적-배포-디렉터리>
-```
-
-치환 후 문법 검사와 "홈 경로 잔존" 검사까지 스크립트가 수행한다.
+`templates/gitignore` 사용.
 
 ## 서브커맨드 cross-link
 
@@ -133,15 +110,4 @@ bash scripts/sync_plugin.sh --dest <명시적-배포-디렉터리>
 | 다른 스킬 | 관계 |
 |---------|------|
 | `iterative-academic-writer` | `:build` Phase 1에서 호출 (content quality gate) |
-| `academic-slides-iterative` | 별개 — Beamer 슬라이드 critic loop, LaTeX는 도구일 뿐. 슬라이드 작업은 그 스킬로. |
-| `update-study` | 별개 — 실험 분석. LaTeX export는 부수 기능. |
 | `paper-driller` | 컨텐츠 작성용. PDF 빌드는 `:build`로 체이닝. |
-
-## 통합 이력
-
-이 스킬은 다음 3개를 통합한 결과 (2026-05-20):
-- `academic-latex-pipeline` → `commands/build.md` + `scripts/md2tex/modes/build.py`
-- `latex-korean-setup` → `commands/setup.md` + `commands/inject.md` + `scripts/md2tex/modes/inject.py`
-- `latex-project-manager` → `commands/structure.md` + `commands/push.md`
-
-설계 명세서: `.work/latex-merge/01_design.md` (저장소 외부)

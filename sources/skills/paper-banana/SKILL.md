@@ -28,7 +28,7 @@ ${SKILL_ROOT}/
     ├── mcp_server/       FastMCP 래퍼 (server.py)
     ├── prompts/ data/ configs/   런타임 리소스
     ├── pyproject.toml · uv.lock   의존성 정의(재현 가능)
-    ├── tests/test_local_vlm_targets.py   로컬 수정분 테스트 (아래 "출처와 로컬 수정")
+    ├── tests/test_local_vlm_targets.py   로컬 수정분 테스트
     ├── .venv/            ← uv sync 로 재생성 (gitignore, 미추적)
     └── .env             ← GOOGLE_API_KEY (gitignore, 미추적)
 ```
@@ -36,9 +36,7 @@ ${SKILL_ROOT}/
 `paperbanana`(CLI)와 `paperbanana-mcp`(MCP 서버)는 **같은 패키지의 두 진입점**이며
 같은 `.venv` 안에 동시에 존재한다. 즉 MCP로도, CLI로도 동일 엔진을 호출할 수 있다.
 
-> `engine/`는 [llmsresearch/paperbanana](https://github.com/llmsresearch/paperbanana)
-> **v0.3.0**(2026-06-12, MIT)에 로컬 수정을 얹은 snapshot이다. upstream 갱신은
-> 아래 "출처와 로컬 수정"의 절차대로 수정분을 다시 얹고 회귀를 돌린다.
+> `engine/`는 PaperBanana v0.3.0 기반 snapshot이다. 출처와 로컬 수정, 갱신 절차는 저장소 README에 있다.
 
 ## 사용법 1 — MCP 도구 (양 harness의 명시적 등록 필요)
 
@@ -137,7 +135,7 @@ uv sync --extra mcp --extra pdf   # PDF 입력까지 쓰려면 (pymupdf, 네트�
 API 키는 `engine/.env`(`GOOGLE_API_KEY=...`, gitignore)에 둔다.
 MCP 등록의 `env`에도 키가 있어 도구 호출 시엔 그쪽이 우선 적용된다.
 
-## 모델 (Gemini 기본, 2026-07-30 기준)
+## 모델 (Gemini 기본)
 
 `VLM_PROVIDER=gemini`(기본)이고 슬롯에 따로 지정이 없으면 `core/config.py`의
 `_GEMINI_TIERS` 표대로 아래 모델을 쓴다. 다른 provider로 바꾸면 이 표는 적용되지 않는다.
@@ -150,13 +148,6 @@ MCP 등록의 `env`에도 키가 있어 도구 호출 시엔 그쪽이 우선 �
 | Stylist | `gemini-3.5-flash-lite` | 심미 가이드라인 기반 서술 재작성 | 1 |
 | Retriever / Optimizer | `gemini-2.5-flash-lite` | 참조 top-10 선별 / 입력 전처리 | 각 0~1 |
 | Image | `gemini-3-pro-image` | 실제 렌더링 (Nano Banana Pro, 4K·텍스트 정확도 ~94%) | N |
-
-교체 근거 (2026-07):
-- Planner·Critic이 쓰던 `gemini-3.1-pro-preview` → `gemini-3.6-flash`. AA 지능지수 50 vs 46,
-  $1.50/$7.50 vs $2.00/$12.00, 출력 속도 약 2배. 차트·멀티모달 판독에서도 우위라 Critic 용도에 부합.
-- `gemini-3-pro-image-preview` 별칭은 **2026-06-25 셧다운** → GA id `gemini-3-pro-image`로 교체(필수).
-- Stylist는 `gemini-2.5-flash-lite`(AA 16)로는 3천 자 가이드라인 판단이 버거워 `3.5-flash-lite`(AA 36)로 승급.
-- Retriever/Optimizer는 단순 작업이라 최저가 `2.5-flash-lite` 유지.
 
 비용 지배 요인은 텍스트가 아니라 **이미지 모델**이다. Pro는 장당 $0.134~0.24라 3회 반복이면
 figure 1장에 $0.4~0.7. 초안을 싸게 돌리려면 `IMAGE_MODEL=gemini-3.1-flash-image`
@@ -224,17 +215,3 @@ engine/outputs/run_<timestamp>_<hash>/   (gitignore)
 그림 1장당 약 10~20 API 호출을 소비한다.
 Tier 2 기준 일일 500요청이면 하루 약 25~50장의 figure를 생성할 수 있다.
 Rate limit 에러 시 잠시 후 재시도하거나 모든 슬롯을 `gemini-2.5-flash-lite`로 통일한다.
-
-## 출처와 로컬 수정
-
-- upstream: [llmsresearch/paperbanana](https://github.com/llmsresearch/paperbanana) v0.3.0 (MIT). 이전 snapshot은 v0.1.2 이후 main(2026-03, `b8143c9` 근처)이었다.
-- snapshot에 넣은 것: `paperbanana/ mcp_server/ prompts/ data/ configs/ pyproject.toml server.json LICENSE README.md .env.example`. upstream의 tests·docs·examples·scripts·notebooks·Docker 파일은 뺐다.
-- 로컬 수정:
-  1. 에이전트 슬롯별 VLM 지정 (`VLM_MODEL_<SLOT>`, `--vlm-model-<slot>`), Gemini 등급표 `_GEMINI_TIERS`
-  2. 슬롯 값 `provider:model`로 한 실행 안에서 provider 섞기 (`build_vlm_pool`, `resolved_vlm_target`)
-  3. `codex` VLM provider, `codex_imagen` 이미지 provider 추가
-  4. `claude_code` provider 격리(사용자 설정·MCP 없이, Read만, 프롬프트 앞 `--`)
-  5. 이미지 모델 기본값 `gemini-3-pro-image` (upstream의 `-preview` 별칭은 2026-06-25 종료)
-  6. `show-config`에 슬롯별 `provider:model` 표시, `RunMetadata.vlm_models` 기록
-- 다음 upstream 갱신 때: upstream을 clone해 새 태그 위에 위 수정을 다시 얹고, upstream 테스트 전체와 `tests/test_local_vlm_targets.py`를 돌린다. 0.3.0 기준 upstream 자체 실패 7건(환경 의존)은 수정 전후 동일했다.
-

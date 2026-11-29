@@ -122,7 +122,7 @@ env PATH="$HOME/.local/bin:$PATH" notebooklm auth check --test --json
 
 `status == "ok"` **그리고** `checks.token_fetch == true`일 때만 사용한다. `--test` 없는 로컬 검사만으로 판정하지 않는다.
 
-이 클라이언트(`notebooklm-py-unofficial` 0.8.0rc1, pinned commit `7d0aa42c`)는 **비공식(unofficial)이며 문서화되지 않은(undocumented)** Gemini Notebook/NotebookLM 웹 API를 쓴다. 2026-07 도메인 전환 로그인 수정이 포함된 정확한 커밋을 사용하며, 깨지거나 rate limit에 걸릴 수 있다. 첫 사용 시 한 번 알린다.
+이 클라이언트(`notebooklm-py-unofficial` 0.8.0rc1, pinned commit `7d0aa42c`)는 **비공식(unofficial)이며 문서화되지 않은(undocumented)** Gemini Notebook/NotebookLM 웹 API를 쓴다. 이 커밋으로 고정해 쓰며, 깨지거나 rate limit에 걸릴 수 있다. 첫 사용 시 한 번 알린다.
 
 CLI 부재 / 미인증·만료 / rate limit / 엔드포인트 파손 — **어떤 경우에도 로컬 폴백으로 계속한다.** NotebookLM 때문에 `paper-understand`를 막지 않는다.
 
