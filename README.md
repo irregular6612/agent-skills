@@ -94,7 +94,7 @@ agent-skills/
 | `paper-radar` | claude + codex | 관심 트랙별로 새 논문을 모아 중복을 거르고 학습 가치로 순위를 매긴 digest를 남긴다. |
 | `paper-driller` | claude + codex | 논문 1편으로 5,000자 이내의 동반 노트(general-v2)를 핵심 도표와 함께 만든다. |
 | `paper-understand` | claude + codex | 논문 1편을 질문·응답으로 가르치는 다회차 튜터. 학습 상태를 저장해 다음 세션에 이어 간다. |
-| `paper-banana` | claude + codex | 논문 텍스트로 methodology diagram, 통계 plot, 구조도를 생성·평가한다 (PaperBanana 엔진 포함). |
+| `paper-banana` | claude + codex | 논문 텍스트로 methodology diagram, 통계 plot, 구조도를 생성·평가한다 (PaperBanana 엔진 v0.3.0 포함). Gemini·OpenAI API 외에 Claude·ChatGPT 요금제(`claude_code`, `codex`, `codex_imagen`)로도 돌리고, 에이전트마다 provider를 섞을 수 있다. |
 | `research-deck` | claude + codex | 논문 여러 편으로 RQ 중심 서사의 발표 덱(.pptx)과 슬라이드별 대본을 만든다. |
 | `latex-publication` | claude + codex | 한글 LaTeX 셋업, MD→TeX 주입, PDF 빌드, 섹션 분리, Overleaf push. subagent 3개 포함. |
 | `research-proposal` | claude + codex | 연구 아이디어를 선행 연구·가설·실험 설계·일정이 있는 연구 계획서로 발전시킨다. |
@@ -113,10 +113,30 @@ agent-skills/
 
 | 패키지 | 대상 | 포함 |
 |---|---|---|
-| `dev-agents` | claude + codex | code-reviewer, debugger, code-cleanup-optimizer, modular-code-architect, security-reviewer, task-planner-analyzer, test-writer, execution-logger, spec-bridge (spec-bridge는 claude만) |
-| `research-agents` | claude + codex | experiment-interpreter, experiment-verifier, academic-planner, academic-writing-assistant, report-planner, report-reviewer, dslab-academic-reviewer (claude만) |
-| `portfolio-agents` | codex | 주식 포트폴리오 분석 역할: chart, fundamentals, news |
+| `dev-agents` | claude + codex | code-reviewer, debugger, security-reviewer, test-writer (`autopilot-code` 세부 모드가 씀) |
+| `research-agents` | claude + codex | report-planner, report-reviewer (`weekly-report-writer`가 부름) |
 | `juhyeon-hooks` | claude + codex | hook 스크립트를 링크하고 `~/.claude/settings.json`에 PostToolUse 논문 노트 검사기를 등록한다. |
+
+## 출처와 수정 내역
+
+다른 저장소에서 가져온 내 skill·subagent입니다. 버전은 가져올 때 기준이 된 upstream 커밋(또는 태그)입니다. 표에 없는 것은 직접 만든 것입니다.
+
+| 패키지 | 출처 (버전) | 라이선스 | 우리가 바꾼 것 |
+|---|---|---|---|
+| `paper-banana` | 엔진: [llmsresearch/paperbanana](https://github.com/llmsresearch/paperbanana) `v0.3.0` (2026-06-12). SKILL.md는 [iamseungpil/claude-for-dslab](https://github.com/iamseungpil/claude-for-dslab) `skills/paper-banana` (`caaf816`, 2026-04-23)와 일부 겹침 | 엔진 MIT | 에이전트 슬롯별 모델 지정과 Gemini 등급표, 슬롯 값 `provider:model`로 provider 섞기, `codex`·`codex_imagen` provider 추가, `claude_code` provider를 사용자 설정·MCP 없이 격리, 이미지 기본값 `gemini-3-pro-image`, `show-config`에 슬롯별 provider 표시. 엔진은 런타임 파일만 snapshot (자세히는 skill의 "출처와 로컬 수정") |
+| `latex-publication` | claude-for-dslab `skills/academic-latex-pipeline` + `skills/latex-project-manager` (`2f85afa`, 2026-03-06). 함께 합친 `latex-korean-setup`은 출처 불명 | 선언 없음 | 세 skill을 서브커맨드 5개(`:setup`, `:inject`, `:build`, `:structure`, `:push`)로 통합. `build_template.py`는 `build_legacy.py`로 그대로 두고 감쌈. 한글(kotex/xeCJK) 셋업, MD→TeX 주입 파이프라인과 subagent 3개, Overleaf 호환 참고 추가 |
+| `iterative-academic-writer` | claude-for-dslab `skills/iterative-academic-writer` (`185cccb`, 2026-01-07) → 이후 `iterative-academic-writing` (`497b3db`~`47e7164`). 정확한 기준 커밋은 확인 못 함 | 선언 없음 | 한국어로 다시 씀, 문서 종류를 먼저 정하는 Pre-Phase 0, Critic·Fact-Checker를 격리된 병렬 subagent로, 25개 원칙과 Insight Narrative Score, SoP·제안서 가이드, `evals/` 점검 스크립트 (변경 이력: `references/changelog.md`) |
+| `paper-readability-review` | claude-for-dslab `skills/paper-readability-review` (`1294d1d`, 2026-04-28) | 선언 없음 | 근거 층위 추가, 가독성·학회 리뷰를 격리된 두 에이전트로 분리(10개 기준 100점), 여러 학회 리뷰를 한 PDF에, 선택 심층 분석 절, 블라인드 `claude -p` 모드 통합 |
+| `weekly-report-writer` | claude-for-dslab `skills/weekly-report-writer` (`0dcc1b7`, 2026-01-06) | 선언 없음 | Claude Code·Codex 겸용 절 추가 (`CLAUDE.md`→`AGENTS.md`, Task 도구 호출 표현 일반화) |
+| `korean-scholarship-search` | [NomaDamas/k-skill](https://github.com/NomaDamas/k-skill) `korean-scholarship-search/` (`68e6829`, 2026-04-18) | MIT | 없음 (원본 그대로) |
+| `aside-browser` | Aside CLI 공식 entry skill (frontmatter `version: 5`, Aside CLI 1.26.1126.1735) | 표기 없음 | 없음. Aside 업데이터가 파일을 다시 씀 |
+| `autoresearch` | 아이디어만 [karpathy/autoresearch](https://github.com/karpathy/autoresearch)에서 가져옴. 본문은 직접 씀 | - | LLM 학습 전용 요소를 빼고 일반 실험 루프로 확장 (노이즈 기준선, 5가지 계약, `.experiments/` 실행 폴더, 실패 분류, `ledger.py`). 경위는 skill의 `README.md` |
+| `dev-agents` | code-reviewer (`0dcc1b7`), debugger (`c8389ad`) ← claude-for-dslab, 2026-01. security-reviewer, test-writer는 직접 만듦 | 선언 없음 | 모델 `opus`→`sonnet`, `color` 제거, iterative-code-loop용 Output Contract 블록 추가 |
+| `research-agents` | report-planner (`214c6ab`), report-reviewer (`0dcc1b7`) ← claude-for-dslab | 선언 없음 | frontmatter 구분자만 바꿈 |
+| `iterative-academic-writer`의 `academic-reviewer` | claude-for-dslab academic-reviewer (`185cccb`, 2026-01-07) | 선언 없음 | 전면 재작성 (26줄 계약형 지시문) |
+
+- claude-for-dslab 저장소에는 LICENSE 파일이 없습니다. 이 저장소를 공개 배포 기준으로 쓸 때는 원작자에게 사용 조건을 확인하는 것이 안전합니다.
+- 직접 만든 것: aha, blog-publish, book-qa-note, ditto-writer, gist-library-room-booking, lab-claude, lost-me(+subagent 5개), paper-driller, paper-radar, paper-understand, research-deck, research-proposal, vault-wiki, latex-publication의 subagent 3개. 각 skill 파일과 위 upstream들, 설치된 외부 저장소 16개를 비교해 겹치는 내용을 찾지 못한 것을 근거로 했습니다.
 
 ## 외부 skill (원작자 repo에서 고정 커밋으로 받아 옴)
 
@@ -138,7 +158,7 @@ agent-skills/
 | `rea` | [morluto/rea](https://github.com/morluto/rea) | `144843c` | MIT | reverse-engineer-anything + `rea` MCP 서버 (`npm install --global rea-agents` 필요) |
 | `karpathy-guidelines` | [forrestchang/andrej-karpathy-skills](https://github.com/forrestchang/andrej-karpathy-skills) | `2c60614` | unspecified upstream | CLAUDE.md → 전역 지침 |
 
-외부 skill과 plugin의 저작권과 라이선스는 각 원작자에게 있습니다. `document-skills`는 이 저장소에 포함하지 않고, 설치하는 기기에서 Anthropic repo로부터 직접 받습니다.
+외부 skill은 원본을 고치지 않고 설치합니다. 예외는 두 가지입니다. skills 폴더 밖을 가리키는 링크는 받은 파일의 절대 경로로 바꾼 사본(`~/.agent-skills/overlays/rebased/`)으로 설치하고(pstack), Codex에서 저절로 불리지 않게 할 skill은 `agents/openai.yaml`에 `allow_implicit_invocation: false`를 덧씌운 사본으로 설치합니다. 외부 skill과 plugin의 저작권과 라이선스는 각 원작자에게 있습니다. `document-skills`는 이 저장소에 포함하지 않고, 설치하는 기기에서 Anthropic repo로부터 직접 받습니다.
 
 ## 외부 plugin (claude CLI로 설치)
 

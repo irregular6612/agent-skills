@@ -33,6 +33,14 @@ _API_KEY_HINTS = {
         "  2. Set the environment variable:\n\n"
         "  export OPENAI_API_KEY=your-key-here"
     ),
+    "ATLASCLOUD_API_KEY": (
+        "ATLASCLOUD_API_KEY not found.\n\n"
+        "To fix this:\n"
+        "  1. Get an API key at: "
+        "https://www.atlascloud.ai/console/api-keys?utm_source=github&utm_medium=link&utm_campaign=paperbanana\n"
+        "  2. Set the environment variable:\n\n"
+        "  export ATLASCLOUD_API_KEY=your-key-here"
+    ),
     "ANTHROPIC_API_KEY": (
         "ANTHROPIC_API_KEY not found.\n\n"
         "To fix this:\n"
@@ -82,7 +90,7 @@ class ProviderRegistry:
     def create_vlm(settings: Settings) -> VLMProvider:
         """Create a VLM provider based on settings."""
         provider = settings.vlm_provider.lower()
-        logger.info("Creating VLM provider", provider=provider, model=settings.vlm_model)
+        logger.info("Creating VLM provider", provider=provider, model=settings.effective_vlm_model)
 
         if provider == "gemini":
             _validate_api_key(settings.google_api_key, "GOOGLE_API_KEY")
@@ -110,6 +118,15 @@ class ProviderRegistry:
                 model=settings.openai_vlm_model or settings.vlm_model,
                 base_url=settings.openai_base_url,
             )
+        elif provider == "atlas":
+            _validate_api_key(settings.atlascloud_api_key, "ATLASCLOUD_API_KEY")
+            from paperbanana.providers.vlm.atlas import AtlasVLM
+
+            return AtlasVLM(
+                api_key=settings.atlascloud_api_key,
+                model=settings.atlascloud_vlm_model or settings.vlm_model,
+                base_url=settings.atlascloud_base_url,
+            )
         elif provider == "bedrock":
             _validate_bedrock_auth(settings.aws_region, settings.aws_profile)
             from paperbanana.providers.vlm.bedrock import BedrockVLM
@@ -127,58 +144,115 @@ class ProviderRegistry:
                 api_key=settings.anthropic_api_key,
                 model=settings.vlm_model,
             )
+        elif provider == "ollama":
+            from paperbanana.providers.vlm.ollama import OllamaVLM
+
+            return OllamaVLM(
+                model=settings.ollama_model or settings.vlm_model,
+                base_url=settings.ollama_base_url,
+                json_mode=settings.ollama_json_mode,
+            )
+        elif provider == "openai_local":
+            from paperbanana.providers.vlm.openai import OpenAIVLM
+
+            return OpenAIVLM(
+                api_key=settings.openai_api_key or "not-needed",
+                model=settings.openai_vlm_model or settings.vlm_model,
+                base_url=settings.openai_local_base_url,
+                json_mode=settings.openai_local_json_mode,
+                provider_name="openai_local",
+            )
+        elif provider == "claude_code":
+            from paperbanana.providers.vlm.claude_code import ClaudeCodeVLM
+
+            vlm = ClaudeCodeVLM(model=settings.vlm_model)
+            if not vlm.is_available():
+                raise ValueError(
+                    "claude CLI not found in PATH.\n\n"
+                    "Install Claude Code and sign in, then"
+                    " ensure `claude` is available on PATH."
+                )
+            return vlm
+        elif provider == "litellm":
+            from paperbanana.providers.vlm.litellm import LiteLLMVLM
+
+            vlm = LiteLLMVLM(
+                model=settings.litellm_model or settings.vlm_model,
+                api_key=settings.litellm_api_key,
+                api_base=settings.litellm_api_base,
+            )
+            if not vlm.is_available():
+                raise ImportError(
+                    "litellm is required for the LiteLLM provider. "
+                    "Install with: pip install 'paperbanana[litellm]'"
+                )
+            return vlm
+        elif provider == "codex":
+            from paperbanana.providers.vlm.codex import CodexVLM
+
+            vlm = CodexVLM(model=settings.vlm_model)
+            if not vlm.is_available():
+                raise ValueError(
+                    "codex CLI not found in PATH.\n\n"
+                    "Install Codex CLI and sign in with your ChatGPT plan, then"
+                    " ensure `codex` is available on PATH."
+                )
+            return vlm
         else:
             raise ValueError(
                 "Unknown VLM provider: "
-                f"{provider}. Available: gemini, openrouter, openai, bedrock, anthropic"
+                f"{provider}. Available: gemini, openrouter, openai, atlas, openai_local, "
+                f"bedrock, anthropic, ollama, claude_code, codex, litellm"
             )
 
     @staticmethod
     def build_vlm_pool(settings: Settings) -> dict[str, VLMProvider]:
-        """Create one VLM provider per agent, deduplicating by model name.
+        """Create one VLM provider per agent slot.
 
-        All providers in the returned pool share ``settings.vlm_provider``;
-        dedup is by resolved model name within that provider. Agents sharing
-        the same model name share the same provider instance to avoid
-        duplicate client setup and connection pools.
+        Each slot resolves to (provider, model) via ``Settings.resolved_vlm_target``:
+        a per-agent override may name another provider ("codex:gpt-5.5",
+        "claude_code:opus"), so one run can mix e.g. a Gemini planner with a
+        Claude Code critic. Slots that resolve to the same (provider, model)
+        share one provider instance.
 
-        Per-agent overrides (``vlm_model_<agent>``) take precedence over both
-        the global ``vlm_model`` and any provider-specific override
-        (``google_vlm_model``, ``openai_vlm_model``, etc.) -- the shadow
-        Settings constructed below blanks those overrides explicitly.
-
-        Returned providers are not thread-safe; their underlying clients are
-        lazy-initialized but mutable.
+        Provider-specific model fields (``google_vlm_model`` ...) are blanked in
+        the shadow Settings so the per-agent choice always wins.
         """
-        # Build one provider per unique resolved model name, keyed by model.
-        # Shadow Settings with the per-agent model substituted. We also blank
-        # any provider-specific override fields (e.g. google_vlm_model) so the
-        # ``<provider>_vlm_model or vlm_model`` fallback in create_vlm cannot
-        # silently override the per-agent choice.
-        cache: dict[str, VLMProvider] = {}
+        cache: dict[tuple[str, str], VLMProvider] = {}
         pool: dict[str, VLMProvider] = {}
         for agent in Settings._AGENT_SLOTS:
-            model = settings.resolved_vlm_model(agent)
-            if model not in cache:
+            key = settings.resolved_vlm_target(agent)
+            if key not in cache:
+                provider, model = key
                 shadow = settings.model_copy(update={
+                    "vlm_provider": provider,
                     "vlm_model": model,
-                    # Blank ALL provider-specific overrides so the per-agent
-                    # model wins. Add new providers here if config.py grows.
                     "google_vlm_model": None,
                     "openai_vlm_model": None,
                     "bedrock_vlm_model": None,
+                    "atlascloud_vlm_model": None,
+                    "ollama_model": None,
+                    "litellm_model": None,
                 })
-                cache[model] = ProviderRegistry.create_vlm(shadow)
-            pool[agent] = cache[model]
+                cache[key] = ProviderRegistry.create_vlm(shadow)
+            pool[agent] = cache[key]
         return pool
 
     @staticmethod
     def create_image_gen(settings: Settings) -> ImageGenProvider:
         """Create an image generation provider based on settings."""
         provider = settings.image_provider.lower()
-        logger.info("Creating image gen provider", provider=provider, model=settings.image_model)
+        logger.info(
+            "Creating image gen provider",
+            provider=provider,
+            model=settings.effective_image_model,
+        )
 
-        if provider == "google_imagen":
+        if provider == "none":
+            from paperbanana.providers.image_gen.dummy import DummyImageGen
+
+            return DummyImageGen()
+        elif provider == "google_imagen":
             _validate_api_key(settings.google_api_key, "GOOGLE_API_KEY")
             from paperbanana.providers.image_gen.google_imagen import GoogleImagenGen
 
@@ -206,6 +280,15 @@ class ProviderRegistry:
                 model=settings.openai_image_model or settings.image_model,
                 base_url=settings.openai_base_url,
             )
+        elif provider == "atlas_imagen":
+            _validate_api_key(settings.atlascloud_api_key, "ATLASCLOUD_API_KEY")
+            from paperbanana.providers.image_gen.atlas_imagen import AtlasImageGen
+
+            return AtlasImageGen(
+                api_key=settings.atlascloud_api_key,
+                model=settings.atlascloud_image_model or settings.image_model,
+                base_url=settings.atlascloud_image_base_url,
+            )
         elif provider == "bedrock_imagen":
             _validate_bedrock_auth(settings.aws_region, settings.aws_profile)
             from paperbanana.providers.image_gen.bedrock_imagen import BedrockImageGen
@@ -215,8 +298,20 @@ class ProviderRegistry:
                 region=settings.aws_region,
                 profile=settings.aws_profile,
             )
+        elif provider == "codex_imagen":
+            from paperbanana.providers.image_gen.codex_imagen import CodexImageGen
+
+            gen = CodexImageGen(model=settings.image_model if settings.image_model.startswith("gpt") else None)
+            if not gen.is_available():
+                raise ValueError(
+                    "codex CLI not found in PATH.\n\n"
+                    "Install Codex CLI and sign in with your ChatGPT plan, then"
+                    " ensure `codex` is available on PATH."
+                )
+            return gen
         else:
             raise ValueError(
                 f"Unknown image provider: {provider}. "
-                f"Available: google_imagen, openrouter_imagen, openai_imagen, bedrock_imagen"
+                "Available: none, google_imagen, openrouter_imagen, "
+                "openai_imagen, atlas_imagen, bedrock_imagen, codex_imagen"
             )

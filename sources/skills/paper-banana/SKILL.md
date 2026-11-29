@@ -28,6 +28,7 @@ ${SKILL_ROOT}/
     ├── mcp_server/       FastMCP 래퍼 (server.py)
     ├── prompts/ data/ configs/   런타임 리소스
     ├── pyproject.toml · uv.lock   의존성 정의(재현 가능)
+    ├── tests/test_local_vlm_targets.py   로컬 수정분 테스트 (아래 "출처와 로컬 수정")
     ├── .venv/            ← uv sync 로 재생성 (gitignore, 미추적)
     └── .env             ← GOOGLE_API_KEY (gitignore, 미추적)
 ```
@@ -35,8 +36,9 @@ ${SKILL_ROOT}/
 `paperbanana`(CLI)와 `paperbanana-mcp`(MCP 서버)는 **같은 패키지의 두 진입점**이며
 같은 `.venv` 안에 동시에 존재한다. 즉 MCP로도, CLI로도 동일 엔진을 호출할 수 있다.
 
-> `engine/`는 이 checkout의 canonical snapshot이다. 과거 개발자의 개인 fork 경로는
-> 새 기기의 설치 입력이 아니다. upstream 갱신은 별도 provenance 검토와 회귀가 필요하다.
+> `engine/`는 [llmsresearch/paperbanana](https://github.com/llmsresearch/paperbanana)
+> **v0.3.0**(2026-06-12, MIT)에 로컬 수정을 얹은 snapshot이다. upstream 갱신은
+> 아래 "출처와 로컬 수정"의 절차대로 수정분을 다시 얹고 회귀를 돌린다.
 
 ## 사용법 1 — MCP 도구 (양 harness의 명시적 등록 필요)
 
@@ -135,10 +137,10 @@ uv sync --extra mcp --extra pdf   # PDF 입력까지 쓰려면 (pymupdf, 네트�
 API 키는 `engine/.env`(`GOOGLE_API_KEY=...`, gitignore)에 둔다.
 MCP 등록의 `env`에도 키가 있어 도구 호출 시엔 그쪽이 우선 적용된다.
 
-## 모델 (2026-07-30 기준)
+## 모델 (Gemini 기본, 2026-07-30 기준)
 
-값은 `engine/.env`에 슬롯별 env로 박혀 있고, `core/config.py`의 코드 기본값도 같은 값으로
-맞춰 두었다. 즉 `.env`가 사라져도 동작은 동일하다.
+`VLM_PROVIDER=gemini`(기본)이고 슬롯에 따로 지정이 없으면 `core/config.py`의
+`_GEMINI_TIERS` 표대로 아래 모델을 쓴다. 다른 provider로 바꾸면 이 표는 적용되지 않는다.
 
 | 슬롯 | 모델 | 역할 | 호출/figure |
 |---|---|---|---|
@@ -171,6 +173,34 @@ uv run --directory "$ENGINE" paperbanana generate -i fig.txt -c "..." \
   --vlm-model-critic gemini-3.6-flash
 ```
 
+## 구독 요금제로 돌리기 (Claude · ChatGPT)
+
+API 키 없이 로그인된 CLI로 에이전트를 돌릴 수 있다. 사용량은 각 요금제 한도에서 나간다.
+
+| provider | 쓰는 것 | 용도 | 모델 지정 |
+|---|---|---|---|
+| `claude_code` | `claude -p` (Claude 요금제) | 텍스트·이미지 판독 에이전트 | `sonnet` · `opus` · `haiku` |
+| `codex` | `codex exec` (ChatGPT 요금제) | 텍스트·이미지 판독 에이전트 | `default`(Codex 설정값) 또는 Codex 모델 id |
+| `codex_imagen` | `codex exec` + Codex 이미지 생성 도구 | 다이어그램 렌더링 (IMAGE_PROVIDER) | 지정 불필요 |
+
+```bash
+# 전부 ChatGPT 요금제로
+VLM_PROVIDER=codex VLM_MODEL=default IMAGE_PROVIDER=codex_imagen \
+  uv run --directory "$ENGINE" paperbanana generate -i fig.txt -c "..."
+
+# 섞어 쓰기: 슬롯 값에 "provider:model"을 쓰면 그 슬롯만 다른 provider로 돈다
+VLM_PROVIDER=gemini VLM_MODEL_PLANNER=claude_code:opus VLM_MODEL_CRITIC=codex:default \
+  uv run --directory "$ENGINE" paperbanana generate -i fig.txt -c "..."
+
+# 확인: 슬롯마다 provider:model 이 찍힌다
+VLM_PROVIDER=codex uv run --directory "$ENGINE" paperbanana show-config --json
+```
+
+- Claude 요금제에는 이미지 생성 모델이 없다. 다이어그램은 `codex_imagen`이나 Gemini/OpenAI 이미지 API가 그린다. plot은 matplotlib 코드로 그리므로 이미지 모델이 필요 없다.
+- `claude_code`는 사용자 설정(CLAUDE.md·출력 스타일·hook)과 MCP 없이, Read 도구만 켠 채로 호출한다. 로그인이 만료됐으면 `claude auth login`을 하거나 `CLAUDE_CODE_OAUTH_TOKEN`(`claude setup-token`)을 환경변수로 넘긴다.
+- `codex`는 매 호출이 `--ephemeral -s read-only` 새 실행이고, 이미지는 `-i`로 붙는다. MCP와 웹 검색은 끈다.
+- 0.3.0에서 생긴 에이전트는 가까운 슬롯을 쓴다: IR planner·Structurer → planner, Caption → critic, TikZ exporter → visualizer.
+
 ## 워크플로우
 
 1. 사용자가 논문 텍스트나 PDF를 제공하면, figure로 만들 부분을 파악한다
@@ -194,3 +224,17 @@ engine/outputs/run_<timestamp>_<hash>/   (gitignore)
 그림 1장당 약 10~20 API 호출을 소비한다.
 Tier 2 기준 일일 500요청이면 하루 약 25~50장의 figure를 생성할 수 있다.
 Rate limit 에러 시 잠시 후 재시도하거나 모든 슬롯을 `gemini-2.5-flash-lite`로 통일한다.
+
+## 출처와 로컬 수정
+
+- upstream: [llmsresearch/paperbanana](https://github.com/llmsresearch/paperbanana) v0.3.0 (MIT). 이전 snapshot은 v0.1.2 이후 main(2026-03, `b8143c9` 근처)이었다.
+- snapshot에 넣은 것: `paperbanana/ mcp_server/ prompts/ data/ configs/ pyproject.toml server.json LICENSE README.md .env.example`. upstream의 tests·docs·examples·scripts·notebooks·Docker 파일은 뺐다.
+- 로컬 수정:
+  1. 에이전트 슬롯별 VLM 지정 (`VLM_MODEL_<SLOT>`, `--vlm-model-<slot>`), Gemini 등급표 `_GEMINI_TIERS`
+  2. 슬롯 값 `provider:model`로 한 실행 안에서 provider 섞기 (`build_vlm_pool`, `resolved_vlm_target`)
+  3. `codex` VLM provider, `codex_imagen` 이미지 provider 추가
+  4. `claude_code` provider 격리(사용자 설정·MCP 없이, Read만, 프롬프트 앞 `--`)
+  5. 이미지 모델 기본값 `gemini-3-pro-image` (upstream의 `-preview` 별칭은 2026-06-25 종료)
+  6. `show-config`에 슬롯별 `provider:model` 표시, `RunMetadata.vlm_models` 기록
+- 다음 upstream 갱신 때: upstream을 clone해 새 태그 위에 위 수정을 다시 얹고, upstream 테스트 전체와 `tests/test_local_vlm_targets.py`를 돌린다. 0.3.0 기준 upstream 자체 실패 7건(환경 의존)은 수정 전후 동일했다.
+
