@@ -31,6 +31,7 @@ python3 install.py list                             # 카탈로그와 설치 상
 python3 install.py install ditto-writer lost-me     # 골라서 설치
 python3 install.py install k-dense:literature-review   # 패키지 안의 skill 하나만
 python3 install.py install --preset day             # 프리셋 통째로
+python3 install.py sync --mode night                 # 모드를 프리셋과 똑같이 맞춤 (빠진 것 설치, 목록에 없는 것 제거)
 python3 install.py uninstall lost-me                # 골라서 제거 (인자 없으면 대화형)
 python3 install.py uninstall --all                  # 이 도구가 설치한 것 전부 제거
 python3 install.py check [--mode night]             # 설치된 skill이 부르는 대상이 빠졌는지 점검
@@ -52,6 +53,8 @@ python3 install.py skillmap run paper -- claude      # 세부 모드: submodes.j
 | `mine` | 내 skill과 subagent만 |
 | `day` | 내 것 + mattpocock-skills, 디자인·연구·문서 외부 skill, plugin |
 | `night` | 내 것 + pstack, document-skills, notebooklm, agent-browser, kordoc (mattpocock-skills 없음) |
+
+각 mode의 구성은 `catalog.json`의 같은 이름 프리셋이 정합니다. 목록을 고친 뒤 `install.py sync --mode <mode>`를 실행하면 그 mode가 목록과 똑같아집니다. plugin·MCP·hook·전역 지침은 모든 mode가 같이 쓰므로 sync가 지우지 않습니다. 열려 있는 세션은 다른 mode의 sync에 영향을 받지 않습니다.
 
 skill·subagent만 mode별로 따로 조합하고, 대화 기록·설정·로그인·plugin·MCP는 `~/.claude`, `~/.codex`를 같이 씁니다. day는 그냥 `claude`, `codex`로 실행하고, night는 `python3 install.py home night claude`가 알려 주는 폴더를 `CLAUDE_CONFIG_DIR`(Codex는 `CODEX_HOME`)로 넘겨 실행합니다.
 

@@ -282,6 +282,22 @@ class OwnPackages(Sandbox):
         self.run_cli("uninstall", "dev-agents", "-y", "--mode", "night")
         self.assertNotIn("code-reviewer", (night / "config.toml").read_text())
 
+    def test_sync_plan_matches_mode_to_its_preset(self):
+        self.run_cli("install", "ditto-writer", "lost-me", "juhyeon-hooks", "-y", "--harness", "claude",
+                     "--mode", "night")
+        sys.path.insert(0, str(REPO))
+        import install, argparse
+        os.environ["AGENT_SKILLS_STATE"] = str(self.home / ".agent-skills")
+        try:
+            env = install.Env(argparse.Namespace(harness="claude"))
+        finally:
+            del os.environ["AGENT_SKILLS_STATE"]
+        cat = {"presets": {"night": ["ditto-writer", "autoresearch"], "day": ["lost-me"]}}
+        add, drop = install.sync_plan(cat, install.State(env), "night")
+        self.assertEqual(add, ["autoresearch"])
+        self.assertEqual(drop, ["lost-me"])  # juhyeon-hooks is home-level: never dropped by a mode sync
+        self.assertEqual(install.sync_plan(cat, install.State(env), "day"), (["lost-me"], []))  # night links are not day's
+
     def test_graph_links_skills_to_their_subagents(self):
         self.run_cli("install", "lost-me", "-y", "--harness", "claude")
         data = json.loads(self.run_cli("graph", "--json").stdout)

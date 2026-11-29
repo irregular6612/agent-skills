@@ -27,6 +27,7 @@
   "presets": {
     "mine": [
       "ditto-writer",
+      "lost-me",
       "iterative-academic-writer",
       "paper-radar",
       "paper-driller",
@@ -50,6 +51,7 @@
     ],
     "day": [
       "ditto-writer",
+      "lost-me",
       "iterative-academic-writer",
       "paper-radar",
       "paper-driller",
@@ -87,7 +89,8 @@
       "cloudflare-mcp",
       "aside-browser",
       "agent-browser",
-      "kordoc"
+      "kordoc",
+      "find-skills"
     ],
     "night": [
       "ditto-writer",

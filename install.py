@@ -2143,6 +2143,55 @@ def cmd_uninstall(env, cat, state, tokens, everything):
     write_graph(env, state, mode=mode)
 
 
+def sync_plan(cat, state, mode):
+    """(add, drop) that make `mode` match the preset of the same name.
+
+    add  = preset packages not installed in the mode (home-level parts count as installed).
+    drop = packages with skills/agents/commands linked into this mode that the preset no longer lists.
+    Packages that only have shared parts (plugins, MCP, hooks, global instructions, Hermes) are never
+    dropped: they belong to every mode at once."""
+    if mode not in cat["presets"]:
+        raise Abort("no preset named '{}' in catalog.json".format(mode))
+    want = list(dict.fromkeys(cat["presets"][mode]))
+    have = state.packages(mode)
+    scoped = {r["package"] for r in state.data["items"].values() if r.get("mode") == mode}
+    return [p for p in want if p not in have], sorted(scoped - set(want))
+
+
+def plugin_already_there(env, pkg, cache):
+    """True for a plugin-only package whose plugins the CLI already has (installed outside this tool)."""
+    if not pkg or set(pkg) - {"id", "group", "title", "description", "plugins"}:
+        return False
+    for h, spec in pkg.get("plugins", {}).items():
+        if h not in env.harnesses or not shutil.which(h):
+            continue
+        if h not in cache:
+            cache[h] = installed_plugins(h)
+        if not any(p.split("@")[0] == spec["name"] for p in cache[h]):
+            return False
+    return True
+
+
+def cmd_sync(env, cat, state, mode):
+    add, drop = sync_plan(cat, state, mode)
+    by_id, cache = {p["id"]: p for p in cat["packages"]}, {}
+    add = [p for p in add if not plugin_already_there(env, by_id.get(p), cache)]
+    if not add and not drop:
+        say("Mode '{}' already matches its preset.".format(mode))
+        return
+    say("\nSync mode '{}' to preset '{}'{}".format(mode, mode, " — dry run" if env.dry else ""))
+    say("  install: " + (", ".join(add) or "-"))
+    say("  remove : " + (", ".join(drop) or "-"))
+    if not confirm(env, "Continue?"):
+        raise Abort("cancelled")
+    env.yes = True  # one confirmation for the whole sync
+    env.target_mode = mode
+    if drop:
+        cmd_uninstall(env, cat, state, drop, False)
+    if add:
+        cmd_install(env, cat, state, add, None)
+
+
 def finish_legacy(env, state):
     """Retire the previous ./setup journal once every link it made is owned here."""
     if env.dry or not env.legacy_state.exists():
@@ -2193,6 +2242,9 @@ def main(argv=None):
     p_un.add_argument("--all", action="store_true", help="everything in this mode")
     p_un.add_argument("--mode", choices=MODES, default="day")
     common(p_un)
+    p_sy = sub.add_parser("sync", help="make a mode match its preset in catalog.json (install missing, remove extra)")
+    p_sy.add_argument("--mode", choices=MODES, default="day")
+    common(p_sy)
     p_home = sub.add_parser("home", help="print (and prepare) the home a session of MODE should use")
     p_home.add_argument("session_mode", choices=MODES)
     p_home.add_argument("tool", choices=["claude", "codex"])
@@ -2238,6 +2290,9 @@ def main(argv=None):
             cmd_install(env, cat, state, args.packages, args.preset)
         elif args.cmd == "uninstall":
             cmd_uninstall(env, cat, state, args.packages, args.all)
+        elif args.cmd == "sync":
+            ensure_wiring(env, state)
+            cmd_sync(env, cat, state, args.mode)
         elif args.cmd == "home":
             out, sys.stdout = sys.stdout, sys.stderr  # only the path goes to stdout (shell captures it)
             try:
