@@ -5,7 +5,7 @@ skillmap node:       {id, kind, name, plugin, harness, source, path, realpath, h
                  tools, frontmatter, package, body (SKILL.md + references), main (SKILL.md only)}
 
 hash is sha256 of the main file only (SKILL.md / agent file), the same rule as the standalone
-skillmap-project, so judgments.json entries stay valid across both.
+skm-project, so judgments.json entries stay valid across both.
 """
 from __future__ import annotations
 

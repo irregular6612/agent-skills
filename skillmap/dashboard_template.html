@@ -74,6 +74,18 @@ tr:hover td { background: color-mix(in srgb, var(--accent) 6%, transparent); }
 a.nodelink { color: var(--accent); text-decoration: none; cursor: pointer; }
 .muted { color: var(--muted); }
 code { font-size: 12px; }
+.filebtn { font: inherit; margin: 6px 0 2px; padding: 3px 10px; border: 1px solid var(--line); border-radius: 6px;
+           background: var(--bg); color: var(--accent); cursor: pointer; }
+#viewer { width: min(920px, 92vw); max-height: 86vh; padding: 0; border: 1px solid var(--line); border-radius: 10px;
+          background: var(--panel); color: var(--ink); }
+#viewer::backdrop { background: rgb(0 0 0 / .4); }
+.vhead { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+.vhead h2 { font-size: 15px; margin: 0; }
+.vhead code { color: var(--muted); word-break: break-all; flex: 1 1 240px; }
+.vhead button { font: inherit; margin-left: auto; padding: 3px 10px; border: 1px solid var(--line); border-radius: 6px;
+                background: var(--bg); color: var(--ink); cursor: pointer; }
+#vbody { margin: 0; padding: 14px 16px; overflow: auto; max-height: calc(86vh - 52px); white-space: pre-wrap;
+         word-break: break-word; font: 12.5px/1.55 ui-monospace, Menlo, monospace; }
 @media (max-width: 760px) {
   #graphwrap { grid-template-columns: 1fr; height: auto; }
   #cy { height: 60vh; }
@@ -102,7 +114,7 @@ code { font-size: 12px; }
 <section class="tabpanel" id="p-graph" role="tabpanel" aria-labelledby="tab-graph">
   <div id="graphwrap">
     <div id="cy" tabindex="0" role="application"
-         aria-label="의존성 그래프. ←/→ 로 노드 이동, Enter 로 상세, Esc 로 해제"></div>
+         aria-label="의존성 그래프. ←/→ 로 노드 이동, Enter 로 상세·파일 보기, Esc 로 해제"></div>
     <aside id="detail" aria-live="polite"></aside>
   </div>
 </section>
@@ -112,6 +124,11 @@ code { font-size: 12px; }
 <section class="tabpanel" id="p-issues" role="tabpanel" aria-labelledby="tab-issues" hidden>
   <div class="tablewrap"><table id="issues"></table></div>
 </section>
+
+<dialog id="viewer" aria-labelledby="vtitle">
+  <div class="vhead"><h2 id="vtitle"></h2><code id="vpath"></code><button type="button" id="vclose">닫기 (Esc)</button></div>
+  <pre id="vbody" tabindex="0"></pre>
+</dialog>
 
 <script>
 const ALL = /*__SKM_DATA__*/null;
@@ -133,6 +150,7 @@ const inv = DATA.inventory, rep = DATA.report;
 const nodes = inv.nodes, edges = rep.edges, issues = rep.issues || [];
 const cats = rep.categories || {}, pal = rep.palette || {};
 const byId = Object.fromEntries(nodes.map(n => [n.id, n]));
+const FILES = ALL.files || {};
 const SEV_RANK = { error: 3, warn: 2, info: 1 };
 const KIND_LABEL = { skill: "스킬", agent: "에이전트", mcp: "MCP", package: "패키지", missing: "없는 대상" };
 const REL_LABEL = { requires: "필요", uses: "사용", overlaps: "트리거 겹침", mentions: "언급", part_of: "패키지 소속", broken: "끊긴 연결" };
@@ -357,6 +375,20 @@ function renderSummary(ids) {
 }
 function issuesFor(ids) { return issues.filter(i => i.nodes.some(n => ids.has(n))); }
 
+// ---------- read-only file viewer (SKILL.md / agent file, inlined at build time) ----------
+const viewer = document.getElementById("viewer");
+function hasFile(n) { return !!(n && n.hash && FILES[n.hash] !== undefined); }
+function openFile(id) {
+  const n = byId[id]; if (!hasFile(n)) return;
+  document.getElementById("vtitle").textContent = n.name;
+  document.getElementById("vpath").textContent = n.kind === "skill" ? n.path + "/SKILL.md" : n.path;
+  const body = document.getElementById("vbody");
+  body.textContent = FILES[n.hash]; body.scrollTop = 0;
+  if (!viewer.open) viewer.showModal();
+}
+document.getElementById("vclose").onclick = () => viewer.close();
+viewer.addEventListener("click", ev => { if (ev.target === viewer) viewer.close(); });  // backdrop
+
 // ---------- detail panel ----------
 const detail = document.getElementById("detail");
 function legendHTML() {
@@ -377,7 +409,7 @@ function legendHTML() {
   <h3>선 = 관계 (굵기 = confidence)</h3>
   <div><span class="sev-error">━ ━ ┤ 빨간 굵은 점선, 끝이 막힘: 끊긴 연결</span><br>
   <span class="sev-error">◇ 유령 노드: 없는 대상 · 빨간 점선 테두리: 세부 모드 밖</span><br>── 실선+화살표: 필요(requires/uses)<br>··· 점선: 트리거 겹침(LLM)<br>- - 파선: 이름 언급(규칙)<br>얇은 선: 패키지 소속</div>
-  <h3>키보드</h3><div>그래프 클릭/Tab 후 ←/→ 이동 · Enter 상세 · Esc 해제 · / 검색</div>
+  <h3>키보드</h3><div>그래프 클릭/Tab 후 ←/→ 이동 · 클릭·Enter 상세와 파일 보기 · Esc 해제 · / 검색</div>
   <p class="muted">LLM ${rep.llm ? `${rep.llm.model}, 판정 ${rep.llm.judged_pairs}쌍, 보류 ${rep.llm.deferred}쌍` : "미사용"}</p>`;
 }
 function esc(s) { return String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]); }
@@ -399,6 +431,7 @@ function showDetail(id) {
     <div class="muted">${KIND_LABEL[n.kind]} · ${esc(cats[id] || "")} · ${esc(n.source)} · <span class="sw" style="background:${groupColor[groupOf(n)] || "#bbb"}"></span>${esc(groupOf(n))}${(n.harness || []).length ? " · " + esc(n.harness.join(", ")) : ""}</div>
     <p>${esc(n.description || "")}</p>
     ${n.path ? `<div class="muted"><code>${esc(n.path)}</code></div>` : ""}
+    ${hasFile(n) ? `<button type="button" class="filebtn" data-file="${esc(id)}">파일 보기</button>` : ""}
     <h3>문제 ${iss.length}</h3><ul>${iss.map(i => `<li class="sev-${i.severity}">[${i.severity}] ${esc(i.check)}: <span style="color:var(--ink);font-weight:400">${esc(i.message)}</span></li>`).join("") || "<li class='muted'>없음</li>"}</ul>
     <h3>나가는 연결 ${out.length}</h3><ul>${out.map(e => li(e, e.target)).join("") || "<li class='muted'>없음</li>"}</ul>
     <h3>들어오는 연결 ${inc.length}</h3><ul>${inc.map(e => li(e, e.source)).join("") || "<li class='muted'>없음</li>"}</ul>`;
@@ -406,6 +439,7 @@ function showDetail(id) {
 detail.addEventListener("click", ev => {
   const a = ev.target.closest("a.nodelink"); if (a) focusNode(a.dataset.id);
   const b = ev.target.closest(".pkgbtn"); if (b) highlightGroup(b.dataset.group);
+  const f = ev.target.closest(".filebtn"); if (f) openFile(f.dataset.file);
 });
 
 function focusNode(id) {
@@ -448,7 +482,7 @@ function highlightGroup(g) {
     ? `패키지 ${activeGroup}: ${groupCount[activeGroup]}개 강조 (다시 누르면 해제)` : document.getElementById("summary").textContent;
   if (btn) btn.focus();
 }
-cy.on("tap", "node", ev => focusNode(ev.target.id()));
+cy.on("tap", "node", ev => { focusNode(ev.target.id()); openFile(ev.target.id()); });
 cy.on("tap", ev => { if (ev.target === cy) clearFocus(); });
 cy.on("mouseover", "node[kind='package']", ev => ev.target.addClass("showlabel"));
 cy.on("mouseout", "node[kind='package']", ev => ev.target.removeClass("showlabel"));
@@ -463,11 +497,11 @@ document.getElementById("cy").addEventListener("keydown", ev => {
   const i = Math.max(0, order.indexOf(current));
   if (ev.key === "ArrowRight" || ev.key === "ArrowDown") { focusNode(order[(i + (current ? 1 : 0)) % order.length]); ev.preventDefault(); }
   else if (ev.key === "ArrowLeft" || ev.key === "ArrowUp") { focusNode(order[(i - 1 + order.length) % order.length]); ev.preventDefault(); }
-  else if (ev.key === "Enter" && current) { detail.focus?.(); showDetail(current); }
+  else if (ev.key === "Enter" && current) { showDetail(current); openFile(current); }
   else if (ev.key === "Escape") clearFocus();
 });
 document.addEventListener("keydown", ev => {
-  if (ev.key === "/" && document.activeElement.tagName !== "INPUT") { ev.preventDefault(); document.getElementById("q").focus(); }
+  if (ev.key === "/" && !viewer.open && document.activeElement.tagName !== "INPUT") { ev.preventDefault(); document.getElementById("q").focus(); }
 });
 
 // ---------- tabs ----------
