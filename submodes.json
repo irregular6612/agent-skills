@@ -160,10 +160,7 @@
     "handoff": "meta",
     "wizard": "meta",
     "ditto-writer": "research",
-    "vault-wiki": "research",
-    "agent:lost-me-auditor": "research",
-    "agent:lost-me-judge-humanness": "research",
-    "agent:lost-me-judge-readability": "research"
+    "vault-wiki": "research"
   },
   "ignore": [],
   "llm": {

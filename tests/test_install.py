@@ -283,7 +283,7 @@ class OwnPackages(Sandbox):
         self.assertNotIn("code-reviewer", (night / "config.toml").read_text())
 
     def test_sync_plan_matches_mode_to_its_preset(self):
-        self.run_cli("install", "ditto-writer", "lost-me", "juhyeon-hooks", "-y", "--harness", "claude",
+        self.run_cli("install", "ditto-writer", "aha", "juhyeon-hooks", "-y", "--harness", "claude",
                      "--mode", "night")
         sys.path.insert(0, str(REPO))
         import install, argparse
@@ -292,17 +292,17 @@ class OwnPackages(Sandbox):
             env = install.Env(argparse.Namespace(harness="claude"))
         finally:
             del os.environ["AGENT_SKILLS_STATE"]
-        cat = {"presets": {"night": ["ditto-writer", "autoresearch"], "day": ["lost-me"]}}
+        cat = {"presets": {"night": ["ditto-writer", "autoresearch"], "day": ["aha"]}}
         add, drop = install.sync_plan(cat, install.State(env), "night")
         self.assertEqual(add, ["autoresearch"])
-        self.assertEqual(drop, ["lost-me"])  # juhyeon-hooks is home-level: never dropped by a mode sync
-        self.assertEqual(install.sync_plan(cat, install.State(env), "day"), (["lost-me"], []))  # night links are not day's
+        self.assertEqual(drop, ["aha"])  # juhyeon-hooks is home-level: never dropped by a mode sync
+        self.assertEqual(install.sync_plan(cat, install.State(env), "day"), (["aha"], []))  # night links are not day's
 
     def test_graph_links_skills_to_their_subagents(self):
-        self.run_cli("install", "lost-me", "-y", "--harness", "claude")
+        self.run_cli("install", "iterative-academic-writer", "-y", "--harness", "claude")
         data = json.loads(self.run_cli("graph", "--json").stdout)
         edges = {(e["source"], e["target"]) for e in data["edges"]}
-        self.assertIn(("skill:lost-me", "agent:lost-me-auditor"), edges)
+        self.assertIn(("skill:iterative-academic-writer", "agent:academic-reviewer"), edges)
 
 
 @unittest.skipUnless(NETWORK, "set AGENT_SKILLS_NETWORK_TESTS=1 to fetch from GitHub")

@@ -27,7 +27,6 @@
   "presets": {
     "mine": [
       "ditto-writer",
-      "lost-me",
       "iterative-academic-writer",
       "paper-radar",
       "paper-driller",
@@ -50,7 +49,6 @@
     ],
     "day": [
       "ditto-writer",
-      "lost-me",
       "iterative-academic-writer",
       "paper-radar",
       "paper-driller",
@@ -511,49 +509,6 @@
           "harness": "codex",
           "dest": "skills/aside-browser",
           "src": "sources/skills/aside-browser"
-        }
-      ]
-    },
-    {
-      "id": "lost-me",
-      "group": "mine",
-      "title": "lost-me (+5 agents)",
-      "description": "AI가 쓴 학술 산문을 독자가 떨어져 나간 지점으로 고치는 스킬. 격리된 독자 시뮬레이터 셋(학술·읽힘·사람다움)이 초안을 읽고 \"여기서 멈췄다\"의 좌표를 내고, writer 가 그 좌표만 보고 다시 쓴다. 논문 섹션·연구 제안서·SoP·기술 리포트, KO/EN.",
-      "items": [
-        {
-          "harness": "claude",
-          "dest": "skills/lost-me",
-          "src": "sources/skills/lost-me"
-        },
-        {
-          "harness": "codex",
-          "dest": "skills/lost-me",
-          "src": "sources/skills/lost-me"
-        },
-        {
-          "harness": "claude",
-          "dest": "agents/lost-me-auditor.md",
-          "src": "sources/skills/lost-me/agents/lost-me-auditor.md"
-        },
-        {
-          "harness": "claude",
-          "dest": "agents/lost-me-judge-academic.md",
-          "src": "sources/skills/lost-me/agents/lost-me-judge-academic.md"
-        },
-        {
-          "harness": "claude",
-          "dest": "agents/lost-me-judge-humanness.md",
-          "src": "sources/skills/lost-me/agents/lost-me-judge-humanness.md"
-        },
-        {
-          "harness": "claude",
-          "dest": "agents/lost-me-judge-readability.md",
-          "src": "sources/skills/lost-me/agents/lost-me-judge-readability.md"
-        },
-        {
-          "harness": "claude",
-          "dest": "agents/lost-me-writer.md",
-          "src": "sources/skills/lost-me/agents/lost-me-writer.md"
         }
       ]
     },
