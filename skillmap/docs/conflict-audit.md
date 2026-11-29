@@ -37,4 +37,8 @@ ignore:
     nodes: [skill:paper-driller, skill:paper-understand]
   - check: instruction_conflict           # nodes 가 없으면 검사 전체 무시
 ```
+스킬 이름과 같은 단어를 다른 뜻으로 쓰는 경우(예: notebooklm 의 `research` CLI 하위 명령)는
+`submodes.json` 의 `"not_calls": {"notebooklm": ["research"]}` 로 "호출 아님"을 적는다.
+`install.py check`·`doctor`·대시보드 배너가 모두 이 목록을 따른다.
+
 ignore 는 리포트와 대시보드 모두에 적용되며, 원래 이슈 수는 `report.json: ignored` 에 남긴다.

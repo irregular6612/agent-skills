@@ -14,6 +14,7 @@ Signals
 """
 from __future__ import annotations
 
+import os
 import re
 from itertools import combinations
 from pathlib import Path
@@ -132,7 +133,9 @@ def infer(nodes: list[dict]) -> dict:
                 rel = m.group(1)
                 if re.match(r"^[a-z]+://", rel) or rel.startswith(("/", "~", "<", "{")):
                     continue
-                if not (base / rel).exists():
+                # lexical join: an agent resolves ../sibling/SKILL.md from the installed path, so a link
+                # must not be followed through the symlink into vendor/ or overlays/ first
+                if not os.path.exists(os.path.normpath(os.path.join(str(base), rel))):
                     dangling.append({"node": n["id"], "ref": rel, "kind": "file",
                                      "evidence": f"link ({rel}) not found in {base.name}/"})
 

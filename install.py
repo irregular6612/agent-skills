@@ -1630,6 +1630,7 @@ GRAPH_HTML = r"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Agent skill graph</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230072B2'/><path d='M20 20L44 22M20 20L30 44M44 22L30 44' stroke='%23fff' stroke-width='4' stroke-linecap='round' opacity='.85'/><circle cx='20' cy='20' r='9' fill='%23E69F00'/><rect x='35' y='13' width='18' height='18' rx='4' fill='%23fff'/><path d='M30 34l8.7 5v10L30 54l-8.7-5V39z' fill='%23009E73'/></svg>">
 <style>
 :root{--bg:#1e1e1e;--panel:#252526;--line:#3a3a3a;--text:#dcddde;--muted:#8a8f98;
 --skill:#a882ff;--agent:#2bd4bd;--mcp:#ff9f43;--edge:rgba(160,160,170,.22);--hi:#ffffff}
@@ -1817,6 +1818,7 @@ def dependency_report(env, cat, state, mode, skills, rebasing=False):
     (`rebasing`: about to be installed, so links rebase_links can point at a fetched file are fine)."""
     known = catalog_providers(env, cat)
     have = {h: mode_skills(env, state, mode, h) for h in {s[0] for s in skills}}
+    not_calls = {k: set(v) for k, v in (load_submodes().get("not_calls") or {}).items()}
     problems = {}
 
     def note(msg, harness):
@@ -1833,7 +1835,8 @@ def dependency_report(env, cat, state, mode, skills, rebasing=False):
     for h, name, pkg, folder in checked:
         files = skill_files(Path(folder))
         external = "source" in cat["by_id"].get(pkg, {})
-        for ref in sorted(skill_calls("\n".join(t for _, t in files), set(known) | set(have[h])) - {name}):
+        calls = skill_calls("\n".join(t for _, t in files), set(known) | set(have[h])) - {name}
+        for ref in sorted(calls - not_calls.get(name, set())):
             owner = have[h].get(ref)
             if owner is None:
                 note("{} ({}) calls '{}', which mode '{}' does not have{}".format(
@@ -1980,10 +1983,14 @@ def doctor_plan(env, cat, state, mode, rep=None):
     return [f for f in out if f["package"].split(":")[0] not in skip], manual
 
 
+def load_submodes():
+    from skillmap import modes
+    return modes.load_config()
+
+
 def doctor_skip():
     """Packages never offered as a fix, kept in submodes.json so the CLI and the dashboard agree."""
-    from skillmap import modes
-    return set((modes.load_config().get("doctor") or {}).get("skip") or [])
+    return set((load_submodes().get("doctor") or {}).get("skip") or [])
 
 
 def cmd_doctor(env, cat, state, mode, fix, skip=()):

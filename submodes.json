@@ -173,5 +173,8 @@
   },
   "doctor": {
     "skip": []
+  },
+  "not_calls": {
+    "notebooklm": ["research"]
   }
 }
