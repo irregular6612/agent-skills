@@ -3,9 +3,9 @@
 
     python3 install.py                      # interactive picker
     python3 install.py list                 # show catalog + what is installed
-    python3 install.py install ditto-writer humanize k-dense:literature-review
+    python3 install.py install ditto-writer autoresearch k-dense:literature-review
     python3 install.py install --preset day      # or: --preset night, --mode night
-    python3 install.py uninstall humanize   # or: uninstall --all
+    python3 install.py uninstall autoresearch   # or: uninstall --all
 
 My own skills are linked (or copied) from sources/ in this repository, so one
 file feeds both Claude Code and Codex. Third-party skills are fetched from the

@@ -175,8 +175,6 @@
     "workers": 4
   },
   "doctor": {
-    "skip": [
-      "humanize"
-    ]
+    "skip": []
   }
 }

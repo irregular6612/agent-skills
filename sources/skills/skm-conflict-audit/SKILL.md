@@ -36,7 +36,7 @@ metadata:
 ignore:
   - node: skill:pdf                       # 이 노드가 걸린 이슈 전부 무시 (접두사 없으면 skill: 로 간주)
   - check: trigger_overlap                # 이 검사를 이 쌍에 대해서만 무시
-    nodes: [skill:paper-driller, skill:paper-digest]
+    nodes: [skill:paper-driller, skill:paper-understand]
   - check: instruction_conflict           # nodes 가 없으면 검사 전체 무시
 ```
 ignore 는 리포트와 대시보드 모두에 적용되며, 원래 이슈 수는 `report.json: ignored` 에 남긴다.

@@ -94,8 +94,8 @@ class DependencyCheck(Sandbox):
         return root
 
     def test_install_reports_a_called_skill_the_mode_lacks(self):
-        out = self.run_cli("install", "paper-section-rewrite", "--harness", "claude", "-y").stdout
-        self.assertIn("paper-section-rewrite (paper-section-rewrite) calls 'ditto-writer'", out)
+        out = self.run_cli("install", "paper-driller", "--harness", "claude", "-y").stdout
+        self.assertIn("paper-driller (paper-driller) calls 'ditto-writer'", out)
         self.run_cli("install", "ditto-writer", "--harness", "claude", "-y")
         out = self.run_cli("check", "--harness", "claude", ok=False).stdout
         self.assertNotIn("calls 'ditto-writer'", out)
@@ -194,12 +194,12 @@ class OwnPackages(Sandbox):
 
     def test_link_install_then_uninstall_restores_everything(self):
         before = self.leftovers()
-        self.run_cli("install", "ditto-writer", "humanize", "dev-agents", "juhyeon-hooks",
+        self.run_cli("install", "ditto-writer", "autoresearch", "dev-agents", "juhyeon-hooks",
                      "-y", "--harness", "claude,codex")
-        skill = self.home / ".claude" / "skills" / "humanize"
+        skill = self.home / ".claude" / "skills" / "autoresearch"
         self.assertTrue(skill.is_symlink())
-        self.assertEqual(Path(os.readlink(skill)), REPO / "sources" / "skills" / "humanize")
-        self.assertTrue((self.home / ".codex" / "skills" / "humanize" / "SKILL.md").is_file())
+        self.assertEqual(Path(os.readlink(skill)), REPO / "sources" / "skills" / "autoresearch")
+        self.assertTrue((self.home / ".codex" / "skills" / "autoresearch" / "SKILL.md").is_file())
         config = self.config.read_text()
         self.assertIn("[agents.code-reviewer]", config)
         self.assertEqual(config.count("[agents.debugger]"), 1)  # user's own entry is left alone
@@ -213,19 +213,19 @@ class OwnPackages(Sandbox):
         self.assertEqual(self.state()["items"], {})
 
     def test_single_package_uninstall_keeps_the_rest(self):
-        self.run_cli("install", "ditto-writer", "humanize", "-y", "--harness", "claude")
-        self.run_cli("uninstall", "humanize", "-y")
-        self.assertFalse((self.home / ".claude" / "skills" / "humanize").exists())
+        self.run_cli("install", "ditto-writer", "autoresearch", "-y", "--harness", "claude")
+        self.run_cli("uninstall", "autoresearch", "-y")
+        self.assertFalse((self.home / ".claude" / "skills" / "autoresearch").exists())
         self.assertTrue((self.home / ".claude" / "skills" / "ditto-writer").is_symlink())
 
     def test_existing_item_is_backed_up_and_restored(self):
-        mine = self.home / ".claude" / "skills" / "humanize"
+        mine = self.home / ".claude" / "skills" / "autoresearch"
         mine.mkdir(parents=True)
-        (mine / "SKILL.md").write_text("my own humanize")
-        self.run_cli("install", "humanize", "-y", "--harness", "claude")
+        (mine / "SKILL.md").write_text("my own autoresearch")
+        self.run_cli("install", "autoresearch", "-y", "--harness", "claude")
         self.assertTrue(mine.is_symlink())
-        self.run_cli("uninstall", "humanize", "-y")
-        self.assertEqual((mine / "SKILL.md").read_text(), "my own humanize")
+        self.run_cli("uninstall", "autoresearch", "-y")
+        self.assertEqual((mine / "SKILL.md").read_text(), "my own autoresearch")
 
     def test_copy_mode_protects_local_edits(self):
         self.run_cli("install", "ditto-writer", "-y", "--harness", "claude", "--method", "copy")
@@ -283,10 +283,10 @@ class OwnPackages(Sandbox):
         self.assertNotIn("code-reviewer", (night / "config.toml").read_text())
 
     def test_graph_links_skills_to_their_subagents(self):
-        self.run_cli("install", "humanize", "-y", "--harness", "claude")
+        self.run_cli("install", "lost-me", "-y", "--harness", "claude")
         data = json.loads(self.run_cli("graph", "--json").stdout)
         edges = {(e["source"], e["target"]) for e in data["edges"]}
-        self.assertIn(("skill:humanize", "agent:humanize-ko-detector"), edges)
+        self.assertIn(("skill:lost-me", "agent:lost-me-auditor"), edges)
 
 
 @unittest.skipUnless(NETWORK, "set AGENT_SKILLS_NETWORK_TESTS=1 to fetch from GitHub")

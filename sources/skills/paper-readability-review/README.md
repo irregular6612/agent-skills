@@ -9,6 +9,8 @@
 
 VENUE 내장 프로필: ICML · NeurIPS · ICLR · CogSci. 그 밖의 학회·저널(예: Scientific Data)은 요청하면 에이전트 B가 공식 리뷰어 가이드를 찾아 적용한다.
 
+**블라인드 모드**: "blind 리뷰"라고 하면 저장소·대화·설정과 끊긴 `claude -p` 세션에 PDF만 주고 `blind/prompt.md`로 심사(1부)와 글 평가(2부)를 마크다운으로 받는다. 저자 응답(rebuttal) 재판정도 한 번 더 돌릴 수 있다. 절차는 SKILL.md "블라인드 모드" 절.
+
 ## Quick usage
 
 1. Claude가 SKILL.md를 따라 두 에이전트를 병렬로 띄운다(fork 아님). 각 에이전트는 `agents/*.md`를 읽고 JSON을 쓴다.

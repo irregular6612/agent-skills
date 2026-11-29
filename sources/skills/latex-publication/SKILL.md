@@ -135,7 +135,7 @@ bash scripts/sync_plugin.sh --dest <명시적-배포-디렉터리>
 | `iterative-academic-writer` | `:build` Phase 1에서 호출 (content quality gate) |
 | `academic-slides-iterative` | 별개 — Beamer 슬라이드 critic loop, LaTeX는 도구일 뿐. 슬라이드 작업은 그 스킬로. |
 | `update-study` | 별개 — 실험 분석. LaTeX export는 부수 기능. |
-| `paper-driller` / `paper-section-rewrite` | 컨텐츠 작성용. PDF 빌드는 `:build`로 체이닝. |
+| `paper-driller` | 컨텐츠 작성용. PDF 빌드는 `:build`로 체이닝. |
 
 ## 통합 이력
 
