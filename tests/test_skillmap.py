@@ -1,4 +1,4 @@
-"""skm: rule inference, audit severities, sub-mode closure, LLM judge cache/retry, broken links.
+"""skillmap: rule inference, audit severities, sub-mode closure, LLM judge cache/retry, broken links.
 
 Pure-function tests over hand-made nodes; `claude -p` is replaced by a fake, so no network."""
 import json
@@ -11,8 +11,8 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-import skm  # noqa: E402
-from skm import analysis, audit, judge, modes, rules  # noqa: E402
+import skillmap  # noqa: E402
+from skillmap import analysis, audit, judge, modes, rules  # noqa: E402
 
 
 def node(nid, body="", desc="", plugin="", path=None, h="x"):
@@ -60,10 +60,10 @@ class AuditTest(unittest.TestCase):
         self.assertEqual([(i["check"], i["severity"]) for i in iss], [("name_conflict", "warn")])
 
     def test_two_links_to_one_original_are_not_a_conflict(self):
-        user = node("skill:skm-dep-judge", path="/src/skm-dep-judge")
-        proj = dict(node("skill:skm-dep-judge", path="/proj/skm-dep-judge"), id="skill:skm-dep-judge@2",
-                    realpath="/src/skm-dep-judge")
-        user["realpath"] = "/src/skm-dep-judge"
+        user = node("skill:skillmap-dep-judge", path="/src/skillmap-dep-judge")
+        proj = dict(node("skill:skillmap-dep-judge", path="/proj/skillmap-dep-judge"), id="skill:skillmap-dep-judge@2",
+                    realpath="/src/skillmap-dep-judge")
+        user["realpath"] = "/src/skillmap-dep-judge"
         self.assertEqual(audit.rule_checks([user, proj], []), [])
 
     def test_ignore_by_check_and_nodes(self):
@@ -84,7 +84,7 @@ class ModesTest(unittest.TestCase):
 
     def test_session_links_replace_in_place(self):
         with tempfile.TemporaryDirectory() as tmp:
-            skm.configure(tmp)
+            skillmap.configure(tmp)
             a, b = Path(tmp, "a"), Path(tmp, "b")
             a.mkdir(), b.mkdir()
             nodes = [node("skill:a", path=str(a)), node("skill:b", path=str(b))]
@@ -97,7 +97,7 @@ class ModesTest(unittest.TestCase):
 class JudgeTest(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
-        skm.configure(self.tmp.name)
+        skillmap.configure(self.tmp.name)
         self.nodes = [node("skill:a", "A body", h="a"), node("skill:b", "B body", h="b")]
         self.cands = [{"a": "skill:a", "b": "skill:b", "score": 0.5, "reasons": []}]
 
@@ -133,7 +133,7 @@ class BrokenLinksTest(unittest.TestCase):
 
 class DashboardTest(unittest.TestCase):
     def test_one_page_holds_every_mode(self):
-        from skm import dashboard
+        from skillmap import dashboard
         rep = {"edges": [], "issues": [], "generated_at": "t"}
         html = dashboard.render({"day": ([node("skill:a")], rep), "night": ([node("skill:b")], rep)}, "night")
         blob = html.split("const ALL = ", 1)[1].split(";\n", 1)[0]

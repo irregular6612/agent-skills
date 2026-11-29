@@ -1,5 +1,5 @@
 {
-  "_comment": "skm sub-modes on top of day/night. Names without a prefix mean skill:<name>; use agent:<name> for subagents. Combine add-ons with + (install.py skm run paper+office). See README '세부 모드'.",
+  "_comment": "skillmap sub-modes on top of day/night. Names without a prefix mean skill:<name>; use agent:<name> for subagents. Combine add-ons with + (install.py skillmap run paper+office). See README '세부 모드'.",
   "base": [
     "pdf",
     "handoff",
@@ -158,9 +158,6 @@
     "pdf": "docs",
     "eli5": "meta",
     "handoff": "meta",
-    "skm-dep-judge": "meta",
-    "skm-conflict-audit": "meta",
-    "skm-graph-style": "meta",
     "wizard": "meta",
     "ditto-writer": "research",
     "vault-wiki": "research",

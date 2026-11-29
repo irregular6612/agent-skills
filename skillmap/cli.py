@@ -1,6 +1,6 @@
-"""`install.py skm ...` — sub-mode commands: run / switch / modes / sync / prune.
+"""`install.py skillmap ...` — sub-mode commands: run / switch / modes / sync / prune.
 
-install.py passes `scan(mode) -> skm nodes`; everything else lives here.
+install.py passes `scan(mode) -> skillmap nodes`; everything else lives here.
 """
 from __future__ import annotations
 
@@ -33,7 +33,7 @@ def _print_resolve(mode_expr, res):
 def apply_mode(scan, sid, mode_expr, parent):
     nodes, rep, res = _resolve(scan, parent, mode_expr)
     if res["unknown_modes"]:
-        print("unknown sub-mode: {} (see `install.py skm modes`)".format(", ".join(res["unknown_modes"])),
+        print("unknown sub-mode: {} (see `install.py skillmap modes`)".format(", ".join(res["unknown_modes"])),
               file=sys.stderr)
         return None
     _print_resolve(mode_expr, res)
@@ -52,7 +52,7 @@ def main(argv, scan):
     if "--" in argv:
         i = argv.index("--")
         argv, cmd_argv = argv[:i], argv[i + 1:]
-    ap = argparse.ArgumentParser(prog="install.py skm", description=__doc__.split("\n")[0])
+    ap = argparse.ArgumentParser(prog="install.py skillmap", description=__doc__.split("\n")[0])
     sub = ap.add_subparsers(dest="cmd")
     p_run = sub.add_parser("run", help="build a session folder for SUBMODE and run a command (default: claude)")
     p_run.add_argument("submode", help="e.g. paper or paper+office")
@@ -85,7 +85,7 @@ def main(argv, scan):
         os.execvpe(cmd[0], cmd, env)
     elif args.cmd == "switch":
         if not args.session:
-            ap.error("--session <id> is required (see `install.py skm modes --sessions`)")
+            ap.error("--session <id> is required (see `install.py skillmap modes --sessions`)")
         meta = modes.load_json(modes.session_dir(args.session) / "session.json")
         if not meta:
             ap.error("no session " + args.session)

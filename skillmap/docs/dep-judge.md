@@ -1,13 +1,11 @@
 ---
-name: skm-dep-judge
-description: Judge the relationship between two Claude Code skills or subagents (requires / related / independent, trigger overlap, instruction conflict) in ONE call and return strict JSON. Use when skm needs an LLM verdict on a candidate pair, or when the user asks whether two skills depend on, duplicate, or contradict each other.
 metadata:
   prompt_version: dep-judge-v1
 ---
 
-# skm 의존성 판정 스킬
+# skillmap 의존성 판정 프롬프트
 
-`skm/judge.py` 가 이 파일에서 **프롬프트 템플릿**과 `prompt_version` 을 읽는다.
+`skillmap/judge.py` 가 이 파일에서 **프롬프트 템플릿**과 `prompt_version` 을 읽는다.
 템플릿이나 기준을 바꾸면 반드시 frontmatter 의 `metadata.prompt_version` 을 올린다.
 캐시 키가 `sha256(hashA + hashB + prompt_version)` 이므로, 버전을 올리면 기존 판정이 자동으로 무효화된다.
 

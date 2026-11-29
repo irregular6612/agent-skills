@@ -515,44 +515,6 @@
       ]
     },
     {
-      "id": "skm",
-      "group": "mine",
-      "title": "skm",
-      "description": "Prompt templates and rules behind `install.py doctor`, `check --llm`, the graph dashboard and `install.py skm` sub-modes: dependency judging (skm-dep-judge), conflict audit (skm-conflict-audit) and graph style (skm-graph-style).",
-      "items": [
-        {
-          "harness": "claude",
-          "dest": "skills/skm-dep-judge",
-          "src": "sources/skills/skm-dep-judge"
-        },
-        {
-          "harness": "codex",
-          "dest": "skills/skm-dep-judge",
-          "src": "sources/skills/skm-dep-judge"
-        },
-        {
-          "harness": "claude",
-          "dest": "skills/skm-conflict-audit",
-          "src": "sources/skills/skm-conflict-audit"
-        },
-        {
-          "harness": "codex",
-          "dest": "skills/skm-conflict-audit",
-          "src": "sources/skills/skm-conflict-audit"
-        },
-        {
-          "harness": "claude",
-          "dest": "skills/skm-graph-style",
-          "src": "sources/skills/skm-graph-style"
-        },
-        {
-          "harness": "codex",
-          "dest": "skills/skm-graph-style",
-          "src": "sources/skills/skm-graph-style"
-        }
-      ]
-    },
-    {
       "id": "lost-me",
       "group": "mine",
       "title": "lost-me (+5 agents)",

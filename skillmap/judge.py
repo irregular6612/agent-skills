@@ -1,7 +1,7 @@
 """dep-judge: one `claude -p` call per candidate pair, cached in judgments.json.
 
 Cache key = sha256(hashA + hashB + prompt_version), pair sorted by id so (A,B) == (B,A).
-The prompt template and prompt_version live in .claude/skills/skm-dep-judge/SKILL.md.
+The prompt template and prompt_version live in skillmap/docs/dep-judge.md.
 """
 from __future__ import annotations
 
@@ -11,10 +11,10 @@ import re
 import subprocess
 from concurrent.futures import ThreadPoolExecutor
 
-import skm
-from . import SKILLS_SRC, judgments_path, load_json, save_json
+import skillmap
+from . import DOCS, judgments_path, load_json, save_json
 
-SKILL_FILE = SKILLS_SRC / "skm-dep-judge" / "SKILL.md"
+SKILL_FILE = DOCS / "dep-judge.md"
 UNKNOWN = {"relation": "unknown", "direction": "none", "overlap": 0.0, "conflict": False,
            "conflict_reason": "", "confidence": 0.0}
 
@@ -40,8 +40,8 @@ def cache_key(hash_a: str, hash_b: str, version: str) -> str:
 def call_claude(prompt: str, model: str, timeout: int = 180) -> str:
     """Return the model's text output (raises on CLI failure)."""
     cmd = ["claude", "-p", prompt, "--model", model] + CLAUDE_FLAGS
-    skm.STORE.mkdir(parents=True, exist_ok=True)  # neutral cwd: no project CLAUDE.md / .claude loads
-    p = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, cwd=str(skm.STORE))
+    skillmap.STORE.mkdir(parents=True, exist_ok=True)  # neutral cwd: no project CLAUDE.md / .claude loads
+    p = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, cwd=str(skillmap.STORE))
     out = json.loads(p.stdout)
     if out.get("is_error"):
         raise RuntimeError(str(out.get("result"))[:200])

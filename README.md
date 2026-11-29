@@ -35,6 +35,7 @@ python3 install.py uninstall lost-me                # 골라서 제거 (인자 �
 python3 install.py uninstall --all                  # 이 도구가 설치한 것 전부 제거
 python3 install.py check [--mode night]             # 설치된 skill이 부르는 대상이 빠졌는지 점검
 python3 install.py graph --open                     # 설치된 skill·subagent·MCP 의존성 그래프
+python3 install.py skillmap run paper -- claude      # 세부 모드: submodes.json의 paper 세트만 켠 세션
 ```
 
 자주 쓰는 옵션:
@@ -60,12 +61,13 @@ skill·subagent만 mode별로 따로 조합하고, 대화 기록·설정·로그
 agent-skills/
 ├── install.py            # 설치·제거·점검·그래프 CLI (install.sh, install.ps1, setup은 이걸 부르는 진입점)
 ├── catalog.json          # 패키지 목록: 내 skill 경로, 외부 repo·커밋, 프리셋
-├── submodes.json         # `install.py skm` 세부 모드(작은 skill 세트) 정의
+├── submodes.json         # `install.py skillmap` 세부 모드(작은 skill 세트) 정의
 ├── sources/
 │   ├── skills/<이름>/    # 내 skill 원본 (SKILL.md + references/, scripts/ …)
 │   ├── agents/           # 내 subagent 원본 (<이름>-claude.md, <이름>-codex.toml)
 │   └── hooks/{claude,codex}/   # hook 스크립트
-├── skm/                  # 의존성 분석·대시보드 (install.py가 import)
+├── skillmap/             # 의존성 분석·충돌 점검·LLM 판정·대시보드·세부 모드 (install.py가 import)
+│   └── docs/             # LLM 판정 프롬프트(dep-judge.md), 점검 규칙, 대시보드 모양 규칙
 ├── automation/           # launchd plist (aha 매일 실행, 현재 중지·미등록)
 └── tests/                # python3 -m unittest discover -s tests
 
@@ -103,7 +105,6 @@ agent-skills/
 | `aside-browser` | claude + codex | 로그인된 개인 계정 작업을 Aside CLI로 처리한다 (`aside` CLI 필요). |
 | `lab-claude` | hermes | 공부·연구 작업을 연구실 Claude Code 계정에 헤드리스로 맡기고 결과를 받아 온다. |
 | `blog-publish` | hermes | `publish: ready` 논문 노트와 그림만 커밋 하나로 블로그에 올린다. |
-| `skm` | claude + codex | `install.py check --llm`, `doctor`, 대시보드가 쓰는 프롬프트와 규칙 (skm-dep-judge, skm-conflict-audit, skm-graph-style). |
 
 ## 내 subagent · hook
 

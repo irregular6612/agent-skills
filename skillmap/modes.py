@@ -1,7 +1,7 @@
 """Sub-modes on top of day/night: base + add-on merge, requires-closure, session folders, prune.
 
 A sub-mode (paper, autopilot-code, ...) picks a subset of the skills/agents installed in a
-parent mode (day or night). Session folder layout (under <state_dir>/skm/sessions/<id>/):
+parent mode (day or night). Session folder layout (under <state_dir>/skillmap/sessions/<id>/):
   session.json
   .claude/skills/<name>      -> real skill dir
   .claude/agents/<name>.md   -> real agent file
@@ -17,7 +17,7 @@ import os
 import shutil
 from pathlib import Path
 
-import skm
+import skillmap
 from . import CONFIG, load_json, save_json
 
 CLOSURE_MIN_CONFIDENCE = 0.6
@@ -79,7 +79,7 @@ def resolve(mode_expr: str, cfg: dict, nodes: list, categories: dict, edges: lis
 # ---------- session folders ----------
 
 def session_dir(sid: str) -> Path:
-    return skm.sessions_dir() / sid
+    return skillmap.sessions_dir() / sid
 
 
 def new_session_id(mode_expr: str) -> str:
@@ -118,7 +118,7 @@ def link_set(sid: str, members: set, nodes: list, mode_expr: str, parent: str) -
     for link, target in want.items():
         if link.is_symlink() and os.readlink(str(link)) == target:
             continue
-        tmp = link.with_name(link.name + ".skmtmp")
+        tmp = link.with_name(link.name + ".skillmaptmp")
         if tmp.is_symlink():
             tmp.unlink()
         tmp.symlink_to(target)
@@ -141,7 +141,7 @@ def claude_args(sid: str) -> list:
 
 
 def list_sessions() -> list:
-    root = skm.sessions_dir()
+    root = skillmap.sessions_dir()
     if not root.exists():
         return []
     out = []
@@ -169,7 +169,7 @@ def prune_plan(nodes: list, cfg: dict, categories: dict, edges: list, days: int)
 
 
 def prune_apply(plan: dict) -> list:
-    dest_root = skm.STORE / "archive" / dt.datetime.now().strftime("%Y%m%d-%H%M%S")
+    dest_root = skillmap.STORE / "archive" / dt.datetime.now().strftime("%Y%m%d-%H%M%S")
     moved = []
     for s in plan["stale_sessions"]:
         src = session_dir(s["id"])

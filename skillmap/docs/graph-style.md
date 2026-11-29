@@ -1,13 +1,11 @@
 ---
-name: skm-graph-style
-description: Fixed visual and accessibility rules for the skm dependency graph dashboard (node shapes, colors, borders, edge styles, keyboard navigation, text summary). Use when generating or changing dashboard/index.html, or when the user asks how to read the skm graph.
 metadata:
   prompt_version: graph-style-v1
 ---
 
-# skm 그래프 출력 스킬
+# skillmap 그래프 출력 규칙
 
-`skm/dashboard_template.html` 의 Cytoscape 스타일이 이 규칙을 구현한다 (`install.py graph` 가 사용). 둘은 항상 같이 바꾼다.
+`skillmap/dashboard_template.html` 의 Cytoscape 스타일이 이 규칙을 구현한다 (`install.py graph` 가 사용). 둘은 항상 같이 바꾼다.
 
 ## 노드
 | 종류 | 모양 | 크기 |

@@ -1561,7 +1561,7 @@ def write_graph(env, state, out=None, quiet=False, mode="day", classic=False):
     graph = build_graph(inv)
     graph["mode"] = mode
     # one dashboard page for every installed mode (toggle in the page); `mode` is the one it opens on
-    html = None if classic else skm_dashboard(env, state, mode, inv)
+    html = None if classic else skillmap_dashboard(env, state, mode, inv)
     default = env.state_dir / ("graph.html" if html is not None or mode == "day" else "graph-{}.html".format(mode))
     out = Path(out) if out else default
     if html is None:
@@ -1584,19 +1584,19 @@ def write_graph(env, state, out=None, quiet=False, mode="day", classic=False):
     return out, graph
 
 
-# ---------------------------------------------------------------- skm (analysis, dashboard, sub-modes)
+# ---------------------------------------------------------------- skillmap (analysis, dashboard, sub-modes)
 
-def skm_nodes(env, state, mode, inv=None):
-    """Installed skills/agents/MCP of `mode` in the skm node schema (skm/bridge.py)."""
-    import skm
-    from skm import bridge
-    skm.configure(env.state_dir)
+def skillmap_nodes(env, state, mode, inv=None):
+    """Installed skills/agents/MCP of `mode` in the skillmap node schema (skillmap/bridge.py)."""
+    import skillmap
+    from skillmap import bridge
+    skillmap.configure(env.state_dir)
     inv = inv or Inventory(env, state, mode_homes(env, state, mode), mode).scan()
     return bridge.from_inventory(inv.nodes.values(), state.data["items"])
 
 
-def skm_report(env, state, mode, nodes, use_llm=False, limit=None, log=None):
-    from skm import analysis
+def skillmap_report(env, state, mode, nodes, use_llm=False, limit=None, log=None):
+    from skillmap import analysis
     _, lines = mode_check_lines(env, load_catalog(), state, mode)
     rep = analysis.analyze(nodes, mode, use_llm=use_llm, cache_only=not use_llm, limit=limit,
                            extra_issues=analysis.install_check_issues(lines), log=log or (lambda *_: None))
@@ -1609,20 +1609,20 @@ def installed_modes(state):
     return [m for m in MODES if any(k.split(":", 1)[0] == m for k in state.data["items"])]
 
 
-def skm_dashboard(env, state, mode, inv=None):
-    """skm dashboard HTML with every installed mode (cached LLM verdicts only, never calls claude),
-    or None if skm fails. `inv` is the already-scanned inventory of `mode`."""
+def skillmap_dashboard(env, state, mode, inv=None):
+    """skillmap dashboard HTML with every installed mode (cached LLM verdicts only, never calls claude),
+    or None if skillmap fails. `inv` is the already-scanned inventory of `mode`."""
     try:
-        from skm import dashboard
+        from skillmap import dashboard
         views = {}
         for m in [x for x in MODES if x in installed_modes(state) or x == mode]:
-            nodes = skm_nodes(env, state, m, inv if m == mode else None)
-            rep = skm_report(env, state, m, nodes)
+            nodes = skillmap_nodes(env, state, m, inv if m == mode else None)
+            rep = skillmap_report(env, state, m, nodes)
             rep["fixes"], rep["manual"] = doctor_plan(env, load_catalog(), state, m, rep)
             views[m] = (nodes, rep)
         return dashboard.render(views, mode)
     except Exception as exc:  # the installer must keep working even if the dashboard breaks
-        warn("skm dashboard failed ({}: {}); wrote the classic graph instead".format(type(exc).__name__, exc))
+        warn("skillmap dashboard failed ({}: {}); wrote the classic graph instead".format(type(exc).__name__, exc))
         return None
 
 
@@ -1874,18 +1874,18 @@ def cmd_check(env, cat, state, mode, llm=False, limit=None, submode=None):
     else:
         say("Dependency check for mode '{}': {} skills, no problems".format(mode, len(skills)))
     if llm or submode:
-        cmd_check_skm(env, state, mode, llm, limit, submode)
+        cmd_check_skillmap(env, state, mode, llm, limit, submode)
     return 1 if issues else 0
 
 
-def cmd_check_skm(env, state, mode, llm, limit, submode):
-    """skm pass: rule checks over the whole graph + LLM trigger_overlap / instruction_conflict
+def cmd_check_skillmap(env, state, mode, llm, limit, submode):
+    """skillmap pass: rule checks over the whole graph + LLM trigger_overlap / instruction_conflict
     (warn at most, so the exit code stays the rule check's). Verdicts are cached in
-    <state>/skm/judgments.json; a re-run makes 0 calls."""
-    from skm import analysis, audit, modes
-    nodes = skm_nodes(env, state, mode)
-    say("\nskm check for mode '{}'{}:".format(mode, " (LLM)" if llm else " (cached verdicts only)"))
-    rep = skm_report(env, state, mode, nodes, use_llm=llm, limit=limit, log=lambda m: say(m))
+    <state>/skillmap/judgments.json; a re-run makes 0 calls."""
+    from skillmap import analysis, audit, modes
+    nodes = skillmap_nodes(env, state, mode)
+    say("\nskillmap check for mode '{}'{}:".format(mode, " (LLM)" if llm else " (cached verdicts only)"))
+    rep = skillmap_report(env, state, mode, nodes, use_llm=llm, limit=limit, log=lambda m: say(m))
     issues = [i for i in rep["issues"] if i["check"] != "install_check"]  # already printed above
     if submode:
         res = modes.resolve(submode, modes.load_config(), nodes, rep["categories"], rep["edges"])
@@ -1958,8 +1958,8 @@ def doctor_plan(env, cat, state, mode, rep=None):
                 if ref not in have:
                     want(h, ref, skill_for.get((h, ref), ()), "{} calls skill '{}' [{}]".format(name, ref, h))
     if rep is None:
-        rep = skm_report(env, state, mode, skm_nodes(env, state, mode))
-    for b in rep.get("broken", []):  # 2. subagents / MCP servers / files the skm rules found missing
+        rep = skillmap_report(env, state, mode, skillmap_nodes(env, state, mode))
+    for b in rep.get("broken", []):  # 2. subagents / MCP servers / files the skillmap rules found missing
         src = b["source"].split(":", 1)[-1]
         if b["kind"] == "agent":
             want("claude", b["label"], agent_pkgs.get(b["label"], ()), "{} uses subagent '{}'".format(src, b["label"]), False)
@@ -1982,7 +1982,7 @@ def doctor_plan(env, cat, state, mode, rep=None):
 
 def doctor_skip():
     """Packages never offered as a fix, kept in submodes.json so the CLI and the dashboard agree."""
-    from skm import modes
+    from skillmap import modes
     return set((modes.load_config().get("doctor") or {}).get("skip") or [])
 
 
@@ -2202,7 +2202,7 @@ def main(argv=None):
     p_ck.add_argument("--harness")
     p_ck.add_argument("--llm", action="store_true", help="also ask `claude -p` about trigger overlap / instruction conflicts (cached)")
     p_ck.add_argument("--limit", type=int, help="LLM window: top-N candidate pairs by rule score (default 100)")
-    p_ck.add_argument("--submode", help="only issues inside this skm sub-mode (e.g. paper or paper+office)")
+    p_ck.add_argument("--submode", help="only issues inside this skillmap sub-mode (e.g. paper or paper+office)")
     p_dr = sub.add_parser("doctor", help="find broken skill links in a mode and (with --fix) install what repairs them")
     p_dr.add_argument("--mode", choices=MODES, default="day")
     p_dr.add_argument("--fix", action="store_true", help="install the packages that fix the problems (asks first unless -y)")
@@ -2215,9 +2215,9 @@ def main(argv=None):
     p_gr.add_argument("--open", action="store_true", help="open it in the browser")
     p_gr.add_argument("--json", action="store_true", help="print the graph data as JSON instead")
     p_gr.add_argument("--classic", action="store_true", help="the previous single-view graph page")
-    p_skm = sub.add_parser("skm", help="sub-modes on top of day/night: run / switch / modes / sync / prune",
+    p_skillmap = sub.add_parser("skillmap", help="sub-modes on top of day/night: run / switch / modes / sync / prune",
                            add_help=False)
-    p_skm.add_argument("rest", nargs=argparse.REMAINDER)
+    p_skillmap.add_argument("rest", nargs=argparse.REMAINDER)
     argv = list(sys.argv[1:] if argv is None else argv)
     if not argv or (argv[0].startswith("-") and argv[0] not in ("-h", "--help")):
         argv = ["install"] + argv  # bare `install.py [--flags]` opens the picker
@@ -2261,13 +2261,13 @@ def main(argv=None):
                 if args.open:
                     import webbrowser
                     webbrowser.open(out.resolve().as_uri())
-        elif args.cmd == "skm":
-            import skm
-            from skm import cli as skm_cli
-            skm.configure(env.state_dir)
+        elif args.cmd == "skillmap":
+            import skillmap
+            from skillmap import cli as skillmap_cli
+            skillmap.configure(env.state_dir)
             ensure_wiring(env, state)
-            rest = argv[argv.index("skm") + 1:]  # verbatim, so `-- claude ...` survives argparse
-            return skm_cli.main(rest, lambda m: skm_nodes(env, state, m))
+            rest = argv[argv.index("skillmap") + 1:]  # verbatim, so `-- claude ...` survives argparse
+            return skillmap_cli.main(rest, lambda m: skillmap_nodes(env, state, m))
         return 0
     except Abort as exc:
         print("agent-skills: " + str(exc), file=sys.stderr)

@@ -1,13 +1,11 @@
 ---
-name: skm-conflict-audit
-description: Audit a set of Claude Code skills/subagents (a skm mode = base + add-ons) for name conflicts, broken links, trigger overlap and instruction conflicts, and assign severity. Use when the user runs `skm check`, switches a skm mode, or asks whether a skill set is safe to enable together.
 metadata:
   prompt_version: conflict-audit-v1
 ---
 
-# skm 충돌 검사 스킬
+# skillmap 충돌 검사 규칙
 
-`skm/audit.py` 가 이 규칙을 구현한다. 규칙을 바꾸면 코드의 상수도 함께 바꾼다.
+`skillmap/audit.py` 가 이 규칙을 구현한다. 규칙을 바꾸면 코드의 상수도 함께 바꾼다.
 
 ## 4종 검사
 
@@ -23,13 +21,13 @@ metadata:
 ## severity 판정
 - **error 는 규칙 검사에서만** 나온다. LLM 결과는 어떤 경우에도 warn 이 상한이다 (`_issue()` 에서 강제).
 - LLM 결과: `confidence ≥ 0.7` → warn, 그 미만 → info, `confidence = 0`(판정 실패) → 이슈 없음.
-- `skm check` 는 error 가 하나라도 있으면 종료 코드 1 (나중에 CI 에서 그대로 사용).
+- `skillmap check` 는 error 가 하나라도 있으면 종료 코드 1 (나중에 CI 에서 그대로 사용).
 
-## 모드 검사 (`skm check --mode paper`, `skm run`, `skm switch`)
+## 모드 검사 (`skillmap check --mode paper`, `skillmap run`, `skillmap switch`)
 1. `modes.py` 가 base + 모드 멤버 + requires closure 로 활성 집합을 만든다.
 2. 활성 집합 안의 노드에 걸린 규칙 이슈만 남긴다.
 3. 활성 집합 안의 쌍에 대해 **캐시된** LLM 판정만 사용한다(run/switch 중에는 새 LLM 호출 없음).
-4. 결과를 한 줄로 출력한다: `⚠ mode paper: error 0 · warn 2 · info 1 (skm check --mode paper 로 상세)`.
+4. 결과를 한 줄로 출력한다: `⚠ mode paper: error 0 · warn 2 · info 1 (skillmap check --mode paper 로 상세)`.
 
 ## ignore 목록 (`modes.yaml`)
 ```yaml

@@ -8,7 +8,7 @@
   instruction_conflict   LLM   -> warn|info  bodies give contradictory instructions
 
 LLM checks can never produce "error" (capped at warn). The thresholds and the ignore
-format are documented in .claude/skills/skm-conflict-audit/SKILL.md.
+format are documented in skillmap/docs/conflict-audit.md.
 
 Issue: {check, severity, nodes:[ids], message, origin: rule|llm, confidence?}
 """

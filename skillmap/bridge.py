@@ -1,11 +1,11 @@
-"""install.py Inventory nodes -> skm node schema.
+"""install.py Inventory nodes -> skillmap node schema.
 
 Inventory node: {id, type, name, plugin, harness[], source, path, desc, text}
-skm node:       {id, kind, name, plugin, harness, source, path, realpath, hash, description,
+skillmap node:       {id, kind, name, plugin, harness, source, path, realpath, hash, description,
                  tools, frontmatter, package, body (SKILL.md + references), main (SKILL.md only)}
 
 hash is sha256 of the main file only (SKILL.md / agent file), the same rule as the standalone
-skm-project, so judgments.json entries stay valid across both.
+skillmap-project, so judgments.json entries stay valid across both.
 """
 from __future__ import annotations
 
