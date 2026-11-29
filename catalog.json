@@ -46,7 +46,6 @@
       "weekly-report-writer",
       "dev-agents",
       "research-agents",
-      "portfolio-agents",
       "aside-browser"
     ],
     "day": [
@@ -70,7 +69,6 @@
       "weekly-report-writer",
       "dev-agents",
       "research-agents",
-      "portfolio-agents",
       "juhyeon-hooks",
       "taste-skill",
       "k-dense",
@@ -112,7 +110,6 @@
       "weekly-report-writer",
       "dev-agents",
       "research-agents",
-      "portfolio-agents",
       "pstack",
       "document-skills",
       "notebooklm",
@@ -564,13 +561,8 @@
       "id": "dev-agents",
       "group": "agents",
       "title": "Dev subagents (code-reviewer, debugger, test-writer, ...)",
-      "description": "General engineering subagents: code-reviewer, debugger, code-cleanup-optimizer, modular-code-architect, security-reviewer, task-planner-analyzer, test-writer, execution-logger, spec-bridge",
+      "description": "General engineering subagents: code-reviewer, debugger, security-reviewer, test-writer",
       "items": [
-        {
-          "harness": "claude",
-          "dest": "agents/code-cleanup-optimizer.md",
-          "src": "sources/agents/code-cleanup-optimizer-claude.md"
-        },
         {
           "harness": "claude",
           "dest": "agents/code-reviewer.md",
@@ -583,38 +575,13 @@
         },
         {
           "harness": "claude",
-          "dest": "agents/execution-logger.md",
-          "src": "sources/agents/execution-logger-claude.md"
-        },
-        {
-          "harness": "claude",
-          "dest": "agents/modular-code-architect.md",
-          "src": "sources/agents/modular-code-architect-claude.md"
-        },
-        {
-          "harness": "claude",
           "dest": "agents/security-reviewer.md",
           "src": "sources/agents/security-reviewer-claude.md"
         },
         {
           "harness": "claude",
-          "dest": "agents/spec-bridge.md",
-          "src": "sources/agents/spec-bridge-claude.md"
-        },
-        {
-          "harness": "claude",
-          "dest": "agents/task-planner-analyzer.md",
-          "src": "sources/agents/task-planner-analyzer-claude.md"
-        },
-        {
-          "harness": "claude",
           "dest": "agents/test-writer.md",
           "src": "sources/agents/test-writer-claude.md"
-        },
-        {
-          "harness": "codex",
-          "dest": "agents/code-cleanup-optimizer.toml",
-          "src": "sources/agents/code-cleanup-optimizer-codex.toml"
         },
         {
           "harness": "codex",
@@ -628,23 +595,8 @@
         },
         {
           "harness": "codex",
-          "dest": "agents/execution-logger.toml",
-          "src": "sources/agents/execution-logger-codex.toml"
-        },
-        {
-          "harness": "codex",
-          "dest": "agents/modular-code-architect.toml",
-          "src": "sources/agents/modular-code-architect-codex.toml"
-        },
-        {
-          "harness": "codex",
           "dest": "agents/security-reviewer.toml",
           "src": "sources/agents/security-reviewer-codex.toml"
-        },
-        {
-          "harness": "codex",
-          "dest": "agents/task-planner-analyzer.toml",
-          "src": "sources/agents/task-planner-analyzer-codex.toml"
         },
         {
           "harness": "codex",
@@ -656,34 +608,9 @@
     {
       "id": "research-agents",
       "group": "agents",
-      "title": "Research subagents (experiment/report/academic)",
-      "description": "Research workflow subagents: experiment-interpreter, experiment-verifier, academic-planner, academic-writing-assistant, report-planner, report-reviewer, dslab-academic-reviewer",
+      "title": "Research subagents (report)",
+      "description": "Research workflow subagents: report-planner, report-reviewer",
       "items": [
-        {
-          "harness": "claude",
-          "dest": "agents/academic-planner.md",
-          "src": "sources/agents/academic-planner-claude.md"
-        },
-        {
-          "harness": "claude",
-          "dest": "agents/academic-writing-assistant.md",
-          "src": "sources/agents/academic-writing-assistant-claude.md"
-        },
-        {
-          "harness": "claude",
-          "dest": "agents/claude-for-dslab/academic-reviewer.md",
-          "src": "sources/agents/claude-for-dslab-academic-reviewer-claude.md"
-        },
-        {
-          "harness": "claude",
-          "dest": "agents/experiment-interpreter.md",
-          "src": "sources/agents/experiment-interpreter-claude.md"
-        },
-        {
-          "harness": "claude",
-          "dest": "agents/experiment-verifier.md",
-          "src": "sources/agents/experiment-verifier-claude.md"
-        },
         {
           "harness": "claude",
           "dest": "agents/report-planner.md",
@@ -696,26 +623,6 @@
         },
         {
           "harness": "codex",
-          "dest": "agents/academic-planner.toml",
-          "src": "sources/agents/academic-planner-codex.toml"
-        },
-        {
-          "harness": "codex",
-          "dest": "agents/academic-writing-assistant.toml",
-          "src": "sources/agents/academic-writing-assistant-codex.toml"
-        },
-        {
-          "harness": "codex",
-          "dest": "agents/experiment-interpreter.toml",
-          "src": "sources/agents/experiment-interpreter-codex.toml"
-        },
-        {
-          "harness": "codex",
-          "dest": "agents/experiment-verifier.toml",
-          "src": "sources/agents/experiment-verifier-codex.toml"
-        },
-        {
-          "harness": "codex",
           "dest": "agents/report-planner.toml",
           "src": "sources/agents/report-planner-codex.toml"
         },
@@ -723,29 +630,6 @@
           "harness": "codex",
           "dest": "agents/report-reviewer.toml",
           "src": "sources/agents/report-reviewer-codex.toml"
-        }
-      ]
-    },
-    {
-      "id": "portfolio-agents",
-      "group": "agents",
-      "title": "Portfolio subagents (Codex)",
-      "description": "Codex-only stock portfolio analysis roles: chart, fundamentals, news",
-      "items": [
-        {
-          "harness": "codex",
-          "dest": "agents/portfolio-chart.toml",
-          "src": "sources/agents/portfolio-chart-codex.toml"
-        },
-        {
-          "harness": "codex",
-          "dest": "agents/portfolio-fundamentals.toml",
-          "src": "sources/agents/portfolio-fundamentals-codex.toml"
-        },
-        {
-          "harness": "codex",
-          "dest": "agents/portfolio-news.toml",
-          "src": "sources/agents/portfolio-news-codex.toml"
         }
       ]
     },

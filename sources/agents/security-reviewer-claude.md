@@ -29,7 +29,7 @@ Focus your review on these categories (aligned with OWASP 2021+):
 ```
 ## Context from PLAN.md
 Read execution history from: <plan_path>
-Focus on: files touched by modular-code-architect in the latest cycle, prior security findings.
+Focus on: files changed in the latest cycle, prior security findings.
 
 ## Your task
 changed_files: <list of absolute paths>
