@@ -33,6 +33,8 @@
 
 ### 개요
 `paper-digest` 스킬의 구조(Context → Insight → Solution → Evidence)를 따르는 **한 문단**. 굵게 표시한 핵심 개념 2~3개.
+첫 문장은 이 논문이 다루는 문제를 추상 수준에서 말한다(분야 → 문제). 비유나 사례는 그 뒤에 문제를 받쳐 주는 자리에만 둔다
+(SKILL.md "청자 입장에서 쓰기"). 다른 절도 첫 문장에서 그 절이 무엇을 말하는지 먼저 밝힌다.
 paper-digest의 Implication 줄과 📎 링크는 쓰지 않는다. 대신 문단 다음 줄에 `**핵심**: <이 논문에서 기억할 한 문장>`을 둔다.
 원문을 다 못 읽었으면(`section-extract`, `abstract-only`, `unknown`) 첫 문장에서 한 번만 밝힌다.
 
