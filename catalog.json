@@ -37,6 +37,7 @@
       "aha",
       "autoresearch",
       "book-qa-note",
+      "media-note",
       "vault-wiki",
       "research-deck",
       "korean-scholarship-search",
@@ -59,6 +60,7 @@
       "aha",
       "autoresearch",
       "book-qa-note",
+      "media-note",
       "vault-wiki",
       "research-deck",
       "korean-scholarship-search",
@@ -100,6 +102,7 @@
       "aha",
       "autoresearch",
       "book-qa-note",
+      "media-note",
       "vault-wiki",
       "research-deck",
       "korean-scholarship-search",
@@ -352,6 +355,24 @@
           "harness": "codex",
           "dest": "skills/book-qa-note",
           "src": "sources/skills/book-qa-note"
+        }
+      ]
+    },
+    {
+      "id": "media-note",
+      "group": "mine",
+      "title": "media-note",
+      "description": "영상·팟캐스트 1편으로 짧은 요약 노트(media-v1)를 만든다. 두세 문장 요약, 중심 키워드, 시각 링크가 달린 목차 표, 핵심 내용을 700단어 안에 담는다. 주로 YouTube.",
+      "items": [
+        {
+          "harness": "claude",
+          "dest": "skills/media-note",
+          "src": "sources/skills/media-note"
+        },
+        {
+          "harness": "codex",
+          "dest": "skills/media-note",
+          "src": "sources/skills/media-note"
         }
       ]
     },

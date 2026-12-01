@@ -172,6 +172,7 @@ CODEX_HOME="$(python3 install.py home night codex)" codex
 | `autoresearch` | claude + codex | 변수 하나를 바꾸고 결과를 측정한다. 측정값에 따라 변경을 유지하거나 되돌리는 실험을 반복한다. |
 | `aha` | claude + codex | 깨달은 것 하나를 gbrain의 개념 페이지(`concepts/`)에 맥락·원래 이해와 함께 기록한다. 블로그 글은 요청할 때만 쓴다. |
 | `book-qa-note` | claude + codex | 책을 문답으로 배우는 Obsidian 책 노트를 만들고 문답 기록을 갱신한다. |
+| `media-note` | claude + codex | 영상·팟캐스트 1편으로 700단어 이내의 요약 노트(media-v1)를 만든다. 시각 링크가 달린 목차 표와 중심 키워드를 담는다. 자막이 없으면 음성을 받아쓴다(Apple Silicon). `uv` 필요. |
 | `vault-wiki` | claude + codex + hermes | Obsidian 노트 보관함을 바탕으로 질문에 답하고 결과를 위키에 반영한다. |
 | `korean-scholarship-search` | claude + codex | 한국장학재단·대학·재단·기업의 장학금 공고를 찾는다. |
 | `gist-library-room-booking` | claude + codex | GIST 중앙도서관 스터디룸·강의실 빈 방을 찾고 예약한다. |
@@ -249,7 +250,7 @@ CODEX_HOME="$(python3 install.py home night codex)" codex
 - paper-banana 엔진 갱신 절차: upstream을 clone해 새 태그 위에 위 로컬 수정을 다시 얹고, upstream 테스트 전체와 `engine/tests/test_local_vlm_targets.py`를 돌립니다. v0.3.0에서는 upstream 자체 실패 7건(환경 의존)이 수정 전후 같았습니다. snapshot에는 `paperbanana/ mcp_server/ prompts/ data/ configs/ pyproject.toml server.json LICENSE README.md .env.example`만 넣고, `uv lock` 뒤 `uv sync --extra mcp --extra pdf`로 실행 환경을 다시 만듭니다.
 - 이력은 git으로 관리합니다. 각 skill의 SKILL.md에는 실행에 필요한 내용만 둡니다.
 - claude-for-dslab 저장소에는 LICENSE 파일이 없습니다. 이 저장소를 공개 배포 기준으로 쓸 때는 원작자에게 사용 조건을 확인하는 것이 안전합니다.
-- 직접 만든 것: aha, blog-publish, book-qa-note, ditto-writer, gist-library-room-booking, lab-claude, paper-driller, paper-radar, paper-understand, research-deck, research-proposal, vault-wiki, latex-publication의 subagent 3개. 각 skill 파일과 위 upstream들, 설치된 외부 저장소 16개를 비교해 겹치는 내용을 찾지 못한 것을 근거로 했습니다.
+- 직접 만든 것: aha, blog-publish, book-qa-note, ditto-writer, gist-library-room-booking, lab-claude, media-note, paper-driller, paper-radar, paper-understand, research-deck, research-proposal, vault-wiki, latex-publication의 subagent 3개. 각 skill 파일과 위 upstream들, 설치된 외부 저장소 16개를 비교해 겹치는 내용을 찾지 못한 것을 근거로 했습니다.
 
 ## 내 스킬 추가하기
 

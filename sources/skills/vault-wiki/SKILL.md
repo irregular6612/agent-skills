@@ -1,6 +1,6 @@
 ---
 name: vault-wiki
-description: 내 Obsidian vault(obsidian-notes)를 LLM Wiki로 쓰는 진입점. 위키 근거 질의와 synthesis 환류, 새 노트 배선(catalog·lint·log)을 vault의 SCHEMA 규칙대로 수행한다. quality queue·공개 통계·그래프 연결 제안은 Hermes wiki-librarian이 만들고, 이 스킬은 그 결과를 읽기만 한다. 트리거 — 위키에서 찾아줘, 내 노트에서 찾아줘, vault에서 찾아줘, 위키에 반영해줘, 이 노트 배선해줘, 카탈로그 갱신, 위키 상태, synthesis로 남겨줘, llm-wiki. 논문 노트 생성은 paper-driller, 책 노트는 book-qa-note가 하고 이 스킬은 그 뒤 배선을 맡는다.
+description: 내 Obsidian vault(obsidian-notes)를 LLM Wiki로 쓰는 진입점. 위키 근거 질의와 synthesis 환류, 새 노트 배선(catalog·lint·log)을 vault의 SCHEMA 규칙대로 수행한다. quality queue·공개 통계·그래프 연결 제안은 Hermes wiki-librarian이 만들고, 이 스킬은 그 결과를 읽기만 한다. 트리거 — 위키에서 찾아줘, 내 노트에서 찾아줘, vault에서 찾아줘, 위키에 반영해줘, 이 노트 배선해줘, 카탈로그 갱신, 위키 상태, synthesis로 남겨줘, llm-wiki. 논문 노트 생성은 paper-driller, 책 노트는 book-qa-note, 영상·팟캐스트 노트는 media-note가 하고 이 스킬은 그 뒤 배선을 맡는다.
 ---
 
 # vault-wiki
@@ -24,7 +24,7 @@ Python은 vault 도구 의존성(PyYAML·ruamel.yaml)이 있는 `/opt/homebrew/b
 
 - 기존 frontmatter를 일괄 정규화하거나 지우지 않는다. 노트를 이동·삭제하지 않는다. 미흡 노트 분리는 librarian이 만드는 `_wiki/queues/`가 맡는다.
 - `type: paper`의 frontmatter는 `paper_note.py check`가 보는 17키 계약을 따른다. `tags`·`domains`·`schema-version`을 추가하지 않는다. 빈 값은 추측해 채우지 않는다.
-- `Reading-Status`·`Read-Depth`·`publish`·메모 칸(`<!-- 메모 -->` … `<!-- /메모 -->`)은 사람 소유다. 바꾸지 않는다.
+- `Reading-Status`·`Read-Depth`·`publish`·메모 칸(`<!-- 메모 -->` … `<!-- /메모 -->`)은 사람 소유다. 바꾸지 않는다. media-v1 노트의 `## 내 메모` 절도 같다.
 - `AUTO:body` 표시가 없는 노트를 LLM 생성물로 추정하지 않는다.
 - `_wiki/` 내용을 `Public/`로 옮기거나 공개 JSON에 경로·제목·queue 상세를 넣지 않는다.
 - `_wiki/catalog/`, `_wiki/bases/`, `_wiki/queues/`는 손으로 고치지 않는다. 재생성된다.
@@ -59,9 +59,10 @@ grep "^## \[" _wiki/log.md | tail -10
 
 노트 1개를 위키에 연결한다(catalog·lint·log). 아래 단계가 모두 끝나야 완료다. SCHEMA "생성·갱신 트랜잭션" 중 quality queue와 공개 통계 갱신은 librarian 몫이라 여기서 돌리지 않는다. 여러 편이면 한 편씩 끝내고 다음으로 넘어간다. 사용자가 "배치로"라고 하면 묶어서 처리하되 6번 재생성은 마지막에 한 번만 돌린다.
 
-1. 위치 확인: AI 논문은 `Public/AI/Papers/`, 비-AI 논문은 `Public/{domain}/`. 랩 자료 규칙은 `Public/CLAUDE.md`의 Labs·Conference·Study 절을 따른다.
+1. 위치 확인: AI 논문은 `Public/AI/Papers/`, 비-AI 논문은 `Public/{domain}/`. 영상·팟캐스트 노트(`template-id: media-v1`)는 `Public/Media/`. 랩 자료 규칙은 `Public/CLAUDE.md`의 Labs·Conference·Study 절을 따른다.
 2. 형식 검증.
    - paper: `python3 Public/_tools/paper_note.py check "<노트 경로>"`. exit 0 통과, 2 규격 위반(stderr에 목록), 1 사용 오류. 위반은 보고만 하고 고치지 않는다. 노트를 다시 쓰는 일은 paper-driller가 한다. `_archive/`에만 있는 노트로의 링크는 "이전 대기"로 나오며 오류가 아니다.
+   - 영상·팟캐스트(`type: lecture` + `template-id: media-v1`): `python3 ~/.claude/skills/media-note/scripts/media_note.py check "<노트 경로>"`(Codex는 `~/.codex/skills/…`). exit 코드는 paper와 같다. 위반은 보고만 하고, 다시 쓰는 일은 media-note가 한다. 중복은 `URL:` 줄의 영상 id로 찾는다.
    - 그 밖의 노트: `type`이 `paper | lecture | concept | hub | project | synthesis | moc` 중 하나인지와 SCHEMA의 타입별 필수 키를 확인한다. `Public/교양/` 새 노트는 `Reading-Status: ☑️ Not Started`를 `type:` 다음 줄에 둔다.
 3. 중복 확인: paper는 `URL`에서 arXiv id나 DOI를 뽑아 `URL:` 줄에서만 찾는다. 예: `grep -rlE '^URL:.*2310\.06825' Public` (id의 `.`은 `\.`로 쓴다). 본문 인용까지 찾으면 그 논문을 인용한 다른 노트가 걸린다. 자기 자신 말고 다른 파일이 나오면 멈추고 사용자에게 묻는다.
 4. `linked-bases` 실재 확인: 값마다 `find _wiki/bases -name "<이름>.base"`가 결과를 내야 한다.
