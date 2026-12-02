@@ -88,7 +88,8 @@
       "aside-browser",
       "agent-browser",
       "kordoc",
-      "find-skills"
+      "find-skills",
+      "vercel-react-best-practices"
     ],
     "night": [
       "ditto-writer",
@@ -116,7 +117,8 @@
       "notebooklm",
       "aside-browser",
       "agent-browser",
-      "kordoc"
+      "kordoc",
+      "vercel-react-best-practices"
     ]
   },
   "packages": [
@@ -1306,6 +1308,27 @@
         {
           "name": "find-skills",
           "path": "skills/find-skills",
+          "harness": [
+            "claude",
+            "codex"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vercel-react-best-practices",
+      "group": "external",
+      "title": "vercel-react-best-practices (vercel-labs/agent-skills)",
+      "description": "Vercel Engineering's React and Next.js performance rules (70 rules in 8 categories: waterfalls, bundle size, server, client fetching, re-renders, rendering, JS, advanced). SKILL.md is the index; rule files load on demand.",
+      "source": {
+        "repo": "vercel-labs/agent-skills",
+        "ref": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
+        "license": "MIT (stated in README and SKILL.md; no LICENSE file upstream)"
+      },
+      "skills": [
+        {
+          "name": "vercel-react-best-practices",
+          "path": "skills/react-best-practices",
           "harness": [
             "claude",
             "codex"
