@@ -126,7 +126,7 @@ python3 install.py skillmap run paper -- claude        # 논문 작업용 Claude
 
 `mine`, `day`, `night`는 설치할 패키지 목록이고, 세션을 열 때 선택할 수 있는 모드는 `day`와 `night`입니다. 프리셋에 들어 있는 패키지 중 선택한 하네스를 지원하는 항목이 설치됩니다.
 
-- **`mine` (20개)** — 아래 ‘내 스킬’ 표에서 Claude Code와 Codex를 지원하는 18개에 `dev-agents`, `research-agents`를 더합니다. Hermes 전용인 `lab-claude`와 `blog-publish`는 개별 설치할 수 있습니다.
+- **`mine` (21개)** — 아래 ‘내 스킬’ 표에서 Claude Code와 Codex를 지원하는 19개에 `dev-agents`, `research-agents`를 더합니다. Hermes 전용인 `lab-claude`와 `blog-publish`는 개별 설치할 수 있습니다.
 - **`day` (41개)** — `mine`에 `juhyeon-hooks`와 아래 외부 플러그인 6개를 더합니다. 외부 패키지로 `mattpocock-skills`, `taste-skill`, `k-dense`, `cloudflare-skills`, `document-skills`, `notebooklm`, `eli5`, `karpathy-guidelines`, `claude-official-skills`, `agent-browser`, `kordoc`, `find-skills`, `vercel-react-best-practices`가 들어갑니다.
 - **`night` (27개)** — `mine`에 `pstack`, `document-skills`, `notebooklm`, `agent-browser`, `kordoc`, `vercel-react-best-practices`를 더합니다.
 
