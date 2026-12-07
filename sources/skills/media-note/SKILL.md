@@ -4,7 +4,7 @@ description: >-
   영상·팟캐스트 1편으로 짧은 요약 노트(media-v1)를 만든다. 보지 않고도 무슨 말을 하는지 알 수 있게
   두세 문장 요약, 중심 키워드, 시각 링크가 달린 목차 표, 핵심 내용을 700단어 안에 담는다. 주로 YouTube.
   TRIGGERS: 영상 요약, 영상 정리, 유튜브 정리, 이 영상 정리해줘, 강연 요약, 팟캐스트 정리, youtube 요약,
-  video note, media note, 타임스탬프 목차. 논문 노트는 paper-driller, 책 노트는 book-qa-note.
+  video note, media note, 타임스탬프 목차. 논문 노트는 paper-driller, 책 노트는 book-note.
 allowed-tools:
   - Read
   - Write
@@ -55,7 +55,7 @@ transcribed with mlx-whisper through `uvx` (Apple Silicon only; first run downlo
    - exit 1(영상 정보 실패)이면 오류 줄을 그대로 전하고 멈춘다.
 2. **중복 확인.** 노트를 저장할 보관함의 노트 폴더 전체에서 `URL:` 줄에 같은 영상(`meta.json`의 `id`)이 있는 노트를 찾는다.
    예: `grep -rlE '^URL:.*<id>' <노트 폴더>`. 저장할 폴더가 아직 없으면 만든다. 있으면 새로 만들지 않고 그 노트를 갱신한다. 갱신 전에 원본을 임시 파일로 복사해 두고
-   (검사의 `--previous`), `## 내 메모` 절과 사람 소유 키(`Reading-Status`, `publish`)는 글자 하나 바꾸지 않는다.
+   (검사의 `--previous`), `## 내 메모` 절과 사람 소유 키(`Verified`, `Reading-Status`, `publish`)는 글자 하나 바꾸지 않는다.
 3. **대본을 끝까지 읽는다.** `transcript.md` 전체를 읽는다. 문단 하나가 한 줄이므로 길면 줄 범위로 나눠 읽는다. 앞부분만 읽고 뒤를 추측하지 않는다.
    다 읽지 못했으면 `source-coverage: partial`로 적고 `## 주의`에 어디까지 읽었는지 밝힌다.
 4. **작성.** `references/note-spec.md`를 열고 그대로 쓴다. 절 순서는 한눈에 → 목차 → 핵심 내용 → 언급된 자료 → 주의 → Wiki 연결 → 내 메모.
@@ -89,7 +89,7 @@ transcribed with mlx-whisper through `uvx` (Apple Silicon only; first run downlo
 
 ## References
 
-- `references/note-spec.md` — 노트 규격(절별 한도, 목차 표, 시각 링크, 메모 칸, frontmatter 15키, 전체 예시)
+- `references/note-spec.md` — 노트 규격(절별 한도, 목차 표, 시각 링크, 메모 칸, frontmatter 16키, 전체 예시)
 - `scripts/fetch_transcript.py` — 메타데이터와 자막 수집(자막이 없으면 음성 받아쓰기), 시각이 붙은 대본 생성
 - `scripts/media_note.py` — 검사기 (`check`, `count`)
 - `scripts/test_media_note.py` — 두 스크립트의 테스트 (`python3 -m unittest scripts/test_media_note.py`)

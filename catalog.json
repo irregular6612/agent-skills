@@ -36,7 +36,8 @@
       "latex-publication",
       "aha",
       "autoresearch",
-      "book-qa-note",
+      "book-note",
+      "concept-note",
       "media-note",
       "vault-wiki",
       "research-deck",
@@ -59,7 +60,8 @@
       "latex-publication",
       "aha",
       "autoresearch",
-      "book-qa-note",
+      "book-note",
+      "concept-note",
       "media-note",
       "vault-wiki",
       "research-deck",
@@ -89,7 +91,9 @@
       "agent-browser",
       "kordoc",
       "find-skills",
-      "vercel-react-best-practices"
+      "vercel-react-best-practices",
+      "herdr",
+      "herdr-spawn"
     ],
     "night": [
       "ditto-writer",
@@ -102,7 +106,8 @@
       "latex-publication",
       "aha",
       "autoresearch",
-      "book-qa-note",
+      "book-note",
+      "concept-note",
       "media-note",
       "vault-wiki",
       "research-deck",
@@ -118,7 +123,9 @@
       "aside-browser",
       "agent-browser",
       "kordoc",
-      "vercel-react-best-practices"
+      "vercel-react-best-practices",
+      "herdr",
+      "herdr-spawn"
     ]
   },
   "packages": [
@@ -343,20 +350,38 @@
       ]
     },
     {
-      "id": "book-qa-note",
+      "id": "book-note",
       "group": "mine",
-      "title": "book-qa-note",
-      "description": "서울대 권장도서 100선·일반 책을 \"직접 안 읽고 문답으로 배우는\" Obsidian 책 노트(Public/Books) 형식으로 조사·작성하고, 문답 기록·읽기 상태를 갱신한다. 트리거 — 책 정리해줘, 책 노트 만들어줘, 서울대 권장도서, 문답으로 책 공부, 이 책 요약, 오늘 문답 기록해줘, book note, book summary.",
+      "title": "book-note",
+      "description": "책 1권을 직접 읽지 않고도 핵심을 잡는 Obsidian 책 노트(Public/Books)를 조사·작성한다. 만든 뒤에는 사람이 노트를 읽고 고치며 Verified로 검수한다. 서울대 권장도서 100선 노트도 같은 형식이다. 트리거 — 책 정리해줘, 책 노트 만들어줘, 서울대 권장도서, 이 책 요약, book note, book summary.",
       "items": [
         {
           "harness": "claude",
-          "dest": "skills/book-qa-note",
-          "src": "sources/skills/book-qa-note"
+          "dest": "skills/book-note",
+          "src": "sources/skills/book-note"
         },
         {
           "harness": "codex",
-          "dest": "skills/book-qa-note",
-          "src": "sources/skills/book-qa-note"
+          "dest": "skills/book-note",
+          "src": "sources/skills/book-note"
+        }
+      ]
+    },
+    {
+      "id": "concept-note",
+      "group": "mine",
+      "title": "concept-note",
+      "description": "개념 1개를 설명하는 Obsidian 개념 노트(type concept)를 교과서·원 논문을 근거로 쓰거나 고친다. frontmatter를 여섯 키(type, Verified, Reading-Status, Topic, Comment, linked-bases)로 통일하고 검사 스크립트로 확인한다. 사람이 읽고 고친 뒤 Verified로 검수한다. 트리거 — 개념 정리해줘, 개념 노트 만들어줘, concept 노트, concept note.",
+      "items": [
+        {
+          "harness": "claude",
+          "dest": "skills/concept-note",
+          "src": "sources/skills/concept-note"
+        },
+        {
+          "harness": "codex",
+          "dest": "skills/concept-note",
+          "src": "sources/skills/concept-note"
         }
       ]
     },
@@ -382,7 +407,7 @@
       "id": "vault-wiki",
       "group": "mine",
       "title": "vault-wiki",
-      "description": "내 Obsidian vault(obsidian-notes)를 LLM Wiki로 운영하는 진입점. 세션 시작 점검, 새 노트 배선(catalog·lint·quality queue·공개 통계·log), 위키 근거 질의와 synthesis 환류, Tier1/Tier2 lint를 vault의 SCHEMA 규칙대로 수행한다. 트리거 — 위키에서 찾아줘, 내 노트에서 찾아줘, vault에서 찾아줘, 위키에 반영해줘, 이 노트 배선해줘, 카탈로그 갱신, 위키 점검, 위키 lint, Tier2 lint, 위키 상태, synthesis로 남겨줘, llm-wiki. 논문 노트 생성은 paper-driller, 책 노트는 book-qa-note가 하고 이 스킬은 그 뒤 배선을 맡는다.\n",
+      "description": "내 Obsidian vault(obsidian-notes)를 LLM Wiki로 운영하는 진입점. 세션 시작 점검, 새 노트 배선(catalog·lint·quality queue·공개 통계·log), 위키 근거 질의와 synthesis 환류, Tier1/Tier2 lint를 vault의 SCHEMA 규칙대로 수행한다. 트리거 — 위키에서 찾아줘, 내 노트에서 찾아줘, vault에서 찾아줘, 위키에 반영해줘, 이 노트 배선해줘, 카탈로그 갱신, 위키 점검, 위키 lint, Tier2 lint, 위키 상태, synthesis로 남겨줘, llm-wiki. 논문 노트 생성은 paper-driller, 책 노트는 book-note, 개념 노트는 concept-note가 하고 이 스킬은 그 뒤 배선을 맡는다.\n",
       "items": [
         {
           "harness": "claude",
@@ -647,96 +672,16 @@
       "id": "taste-skill",
       "group": "external",
       "title": "taste-skill (Leonxlnx) — frontend design taste",
-      "description": "7 design skills: brandkit, design-taste-frontend, image-to-code, minimalist-ui, ...",
+      "description": "design-taste-frontend (tasteskill 2.5): one anti-slop frontend skill with a browser checker and finish gate",
       "source": {
         "repo": "Leonxlnx/taste-skill",
-        "ref": "84ff339312d29955ce2040c02fd6e5bedb934608",
+        "ref": "952435f63acece7d2fcb4b4d3c1786c1c43603e0",
         "license": "MIT"
       },
       "skills": [
         {
-          "name": "brandkit",
-          "path": "skills/brandkit",
-          "harness": [
-            "claude",
-            "codex"
-          ]
-        },
-        {
           "name": "design-taste-frontend",
           "path": "skills/taste-skill",
-          "harness": [
-            "claude",
-            "codex"
-          ]
-        },
-        {
-          "name": "full-output-enforcement",
-          "path": "skills/output-skill",
-          "harness": [
-            "claude",
-            "codex"
-          ]
-        },
-        {
-          "name": "image-to-code",
-          "path": "skills/image-to-code-skill",
-          "harness": [
-            "claude",
-            "codex"
-          ]
-        },
-        {
-          "name": "industrial-brutalist-ui",
-          "path": "skills/brutalist-skill",
-          "harness": [
-            "claude",
-            "codex"
-          ]
-        },
-        {
-          "name": "minimalist-ui",
-          "path": "skills/minimalist-skill",
-          "harness": [
-            "claude",
-            "codex"
-          ]
-        },
-        {
-          "name": "redesign-existing-projects",
-          "path": "skills/redesign-skill",
-          "harness": [
-            "claude",
-            "codex"
-          ]
-        },
-        {
-          "name": "gpt-taste",
-          "path": "skills/gpt-tasteskill",
-          "harness": [
-            "claude",
-            "codex"
-          ]
-        },
-        {
-          "name": "high-end-visual-design",
-          "path": "skills/soft-skill",
-          "harness": [
-            "claude",
-            "codex"
-          ]
-        },
-        {
-          "name": "imagegen-frontend-web",
-          "path": "skills/imagegen-frontend-web",
-          "harness": [
-            "claude",
-            "codex"
-          ]
-        },
-        {
-          "name": "stitch-design-taste",
-          "path": "skills/stitch-skill",
           "harness": [
             "claude",
             "codex"
@@ -751,7 +696,7 @@
       "description": "9 research-writing skills from K-Dense-AI/scientific-agent-skills (the repo has 177; pick any).",
       "source": {
         "repo": "K-Dense-AI/scientific-agent-skills",
-        "ref": "a25cf9ec00e2745d03f8704acf6f6919694ccd9a",
+        "ref": "4c84072e38c381581b8217a314211d24cc20a4d3",
         "license": "MIT"
       },
       "skills": [
@@ -836,7 +781,7 @@
       "description": "poteto's pstack from cursor/plugins (MIT): principle-* skills, benchmark-checklist, blast-radius, correct, sharpen, show-me-your-work, /poteto-mode with playbooks such as hillclimb. Most skills only run when called by name. Pick single skills with pstack:<name>. Also installs its subagents (poteto-agent, comment-sicko) and the docs its skills link to.",
       "source": {
         "repo": "cursor/plugins",
-        "ref": "ae5650febf4320793844c12c4adaa937f417f8da",
+        "ref": "a19705b938adff9da71d626b13e8c7901370f8ef",
         "license": "MIT"
       },
       "skills_glob": {
@@ -869,7 +814,7 @@
       "description": "Workers, Durable Objects, wrangler, agents-sdk, sandbox, web-perf ... (MCP servers not included).",
       "source": {
         "repo": "cloudflare/skills",
-        "ref": "1a33048817d06df12882cb881dfc754e7039954a",
+        "ref": "47dfc2ce969bf62acf8bc231198ade4bb02712e0",
         "license": "Apache-2.0"
       },
       "skills_glob": {
@@ -887,7 +832,7 @@
       "description": "docx / pdf / pptx / xlsx. Fetched from Anthropic's repo under Anthropic's own license; never redistributed here.",
       "source": {
         "repo": "anthropics/skills",
-        "ref": "ca45fc496a3436251f191354091d557da31c15b5",
+        "ref": "c82f95bc9d46711013adb11f692bcd915f559ce0",
         "license": "Proprietary (see upstream LICENSE.txt)"
       },
       "skills": [
@@ -932,7 +877,7 @@
       "description": "Operate Google NotebookLM through the notebooklm-py CLI / Python API.",
       "source": {
         "repo": "teng-lin/notebooklm-py",
-        "ref": "7db1000b516c3f3a7d3afe7c4c572924ee7a5264",
+        "ref": "b24444bea87f2e7492ae844ec33ca602d7fe15a1",
         "license": "MIT"
       },
       "skills": [
@@ -1022,7 +967,7 @@
       "description": "Grilling, spec/ticket flows, TDD, code review, domain modelling, prototype, wizard ... plus the productivity skills the engineering ones call (grilling, writing-for-agents, ...).",
       "source": {
         "repo": "mattpocock/skills",
-        "ref": "4ae2317ddb22b046e26455e4f9c9b3aaaf62212d",
+        "ref": "f72828b1963140a33111a18bb3c4c64ebac305bc",
         "license": "MIT"
       },
       "skills_glob": {
@@ -1098,7 +1043,7 @@
       "description": "frontend-design, skill-creator, claude-automation-recommender.",
       "source": {
         "repo": "anthropics/claude-plugins-official",
-        "ref": "a7ba5b93db0c7c8d17f3f1d25853adca79598a1a",
+        "ref": "0222014ee4c005916dd3662a736fa3d0409b89ab",
         "license": "Apache-2.0"
       },
       "skills": [
@@ -1259,7 +1204,7 @@
       "description": "Browser automation for agents via the agent-browser CLI (Chrome over CDP, accessibility snapshots). Needs: npm install -g agent-browser && agent-browser install.",
       "source": {
         "repo": "vercel-labs/agent-browser",
-        "ref": "5868f7c05020e047c00e68e4abf9253cce864f41",
+        "ref": "0d418bb0eb2a9b581670bd6ac69f1d0d5e237554",
         "license": "Apache-2.0"
       },
       "skills": [
@@ -1280,7 +1225,7 @@
       "description": "Read, fill, patch, compare, validate and render .hwp/.hwpx/.hml and convert PDF/DOCX/XLSX to Markdown; Markdown → 공문서 HWPX. The skill runs `npx -y kordoc@<version>`, so it needs Node.js 20+.",
       "source": {
         "repo": "chrisryugj/kordoc",
-        "ref": "6c17bf110731007f65e6151844b49a5f63e207d6",
+        "ref": "289ceead55a014697d0ad19c65a2cede550889c8",
         "license": "MIT"
       },
       "skills": [
@@ -1301,7 +1246,7 @@
       "description": "Helps users discover and install agent skills when they ask \"how do I do X\", \"find a skill for X\", or \"is there a skill that…\".",
       "source": {
         "repo": "vercel-labs/skills",
-        "ref": "773fb2c7bbf16781670a3520affc4abd0c6151ae",
+        "ref": "71e158fd4abf3aa2f1c9d51d06e83d74a1cfa862",
         "license": "MIT"
       },
       "skills": [
@@ -1329,6 +1274,48 @@
         {
           "name": "vercel-react-best-practices",
           "path": "skills/react-best-practices",
+          "harness": [
+            "claude",
+            "codex"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "herdr",
+      "group": "external",
+      "title": "herdr (herdrdev) — official Herdr agent skill",
+      "description": "Control Herdr panes, tabs and agents from inside a Herdr session (split panes, start agents, prompt, wait, read). Pinned to the v0.9.5 tag; matches `herdr --skill` for that release. Needs the herdr CLI.",
+      "source": {
+        "repo": "herdrdev/herdr",
+        "ref": "2ecf19a92fc3a7fff75b6ce3655ef04f4625ec01",
+        "license": "Apache-2.0"
+      },
+      "skills": [
+        {
+          "name": "herdr",
+          "path": "skills/herdr",
+          "harness": [
+            "claude",
+            "codex"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "herdr-spawn",
+      "group": "external",
+      "title": "herdr-spawn (mateo-di) — spawn Claude/Codex in visible Herdr panes",
+      "description": "Spawn Claude Code, Codex, OpenCode or omp sessions in sibling Herdr panes or lane tabs and coordinate them (lane board, escalations). Installed as a skill folder for both harnesses; the upstream Claude plugin's hooks (Stop hold, AskUserQuestion guard, /coordinator) are not installed. Needs herdr 0.9.1+ and jq.",
+      "source": {
+        "repo": "mateo-di/herdr-spawn",
+        "ref": "958f25d37852ef2961473f1e20a631cb591d092e",
+        "license": "MIT"
+      },
+      "skills": [
+        {
+          "name": "herdr-spawn",
+          "path": "skills/herdr-spawn",
           "harness": [
             "claude",
             "codex"

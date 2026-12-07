@@ -12,10 +12,10 @@ import sys
 from pathlib import Path
 
 TEMPLATE = "media-v1"
-KEYS = ["type", "Reading-Status", "Speaker", "Channel", "Published-Date", "Video-Duration", "Topic",
+KEYS = ["type", "Verified", "Reading-Status", "Speaker", "Channel", "Published-Date", "Video-Duration", "Topic",
         "Review-Date", "Comment", "URL", "linked-bases", "template-id", "source-coverage",
         "quality-status", "publish"]
-HUMAN_KEYS = ("Reading-Status", "publish")  # 사람 소유. 다시 생성해도 값이 그대로여야 한다.
+HUMAN_KEYS = ("Verified", "Reading-Status", "publish")  # 사람 소유. 다시 생성해도 값이 그대로여야 한다.
 COVERAGE = {"transcript-manual", "transcript-auto", "partial"}
 
 # 길이 한도. 단어는 띄어쓰기로 나눈 어절이다. 값을 바꾸면 references/note-spec.md 2절도 같이 고친다.

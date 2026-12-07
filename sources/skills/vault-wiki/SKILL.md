@@ -1,6 +1,6 @@
 ---
 name: vault-wiki
-description: 내 Obsidian vault(obsidian-notes)를 LLM Wiki로 쓰는 진입점. 위키 근거 질의와 synthesis 환류, 새 노트 배선(catalog·lint·log)을 vault의 SCHEMA 규칙대로 수행한다. quality queue·공개 통계·그래프 연결 제안은 Hermes wiki-librarian이 만들고, 이 스킬은 그 결과를 읽기만 한다. 트리거 — 위키에서 찾아줘, 내 노트에서 찾아줘, vault에서 찾아줘, 위키에 반영해줘, 이 노트 배선해줘, 카탈로그 갱신, 위키 상태, synthesis로 남겨줘, llm-wiki. 논문 노트 생성은 paper-driller, 책 노트는 book-qa-note, 영상·팟캐스트 노트는 media-note가 하고 이 스킬은 그 뒤 배선을 맡는다.
+description: 내 Obsidian vault(obsidian-notes)를 LLM Wiki로 쓰는 진입점. 위키 근거 질의와 synthesis 환류, 새 노트 배선(catalog·lint·log)을 vault의 SCHEMA 규칙대로 수행한다. quality queue·공개 통계·그래프 연결 제안은 Hermes wiki-librarian이 만들고, 이 스킬은 그 결과를 읽기만 한다. 트리거 — 위키에서 찾아줘, 내 노트에서 찾아줘, vault에서 찾아줘, 위키에 반영해줘, 이 노트 배선해줘, 카탈로그 갱신, 위키 상태, synthesis로 남겨줘, llm-wiki. 논문 노트 생성은 paper-driller, 책 노트는 book-note, 개념 노트는 concept-note, 영상·팟캐스트 노트는 media-note가 하고 이 스킬은 그 뒤 배선을 맡는다.
 ---
 
 # vault-wiki

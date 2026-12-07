@@ -42,7 +42,7 @@
 **키워드**: 키워드 · 키워드 · 키워드
 ```
 
-키워드는 3~8개. 영상에서 실제로 반복해 쓰인 중심 용어를 원어 그대로 고른다(`probabilistic programming`). 주제 분류어("AI", "강연")는 키워드가 아니다. frontmatter `Topic`에도 같은 목록을 쉼표로 적는다(키워드 안에 쉼표가 있으면 쉼표 없는 표기를 고른다).
+키워드는 3~8개. 영상에서 실제로 반복해 쓰인 중심 용어를 원어 그대로 고른다(`probabilistic programming`). 주제 분류어("AI", "강연")는 키워드가 아니다. frontmatter `Topic`에도 같은 키워드를 목록으로 적는다(`Topic:` 다음 줄부터 키워드 하나에 한 줄씩 `  - 키워드`).
 
 ### 목차
 영상 전체를 처음부터 끝까지 빠짐없이 덮는 표다. 3~15행.
@@ -91,30 +91,32 @@
 
 사람은 그 아래에 `> `로 시작하는 줄을 이어 쓴다. 노트를 다시 생성할 때 이 절의 내용은 글자 하나 바꾸지 않고 옮긴다(검사기 `--previous`가 확인).
 
-## 4. frontmatter 15키
+## 4. frontmatter 16키
 
 정확히 이 순서, 한 줄에 `키: 값`. 빈 값은 `키:`.
 
 | 키 | 값 | 누가 정하나 |
 |---|---|---|
 | `type` | `lecture` | 스킬 |
-| `Reading-Status` | 새 노트 `"☑️ Not Started"` (영상을 봤는지) | 사람 |
+| `Verified` | 새 노트 `  - ☑️ Not Started` (목록, 노트를 읽고 고쳐 검수했는지) | 사람 |
+| `Reading-Status` | 새 노트 `  - ☑️ Not Started` (목록, 영상을 봤는지) | 사람 |
 | `Speaker` | 내용을 말하는 주된 화자·출연자(소개만 하는 사회자는 제외, 인터뷰는 초대 손님). 제목·설명란·대본에서 확인한 이름만, 없으면 비움 | 스킬 |
 | `Channel` | `meta.json`의 `channel` (팟캐스트는 프로그램 이름) | 스킬 |
 | `Published-Date` | `meta.json`의 `upload_date` (`YYYY-MM-DD`), 없으면 비움 | 스킬 |
 | `Video-Duration` | `meta.json`의 `duration` (`HH:MM:SS`) | 스킬 |
-| `Topic` | 본문 키워드와 같은 목록, 쉼표로 구분 | 스킬 |
+| `Topic` | 본문 키워드와 같은 목록, 한 줄에 하나씩 | 스킬 |
 | `Review-Date` | 노트를 만든·고친 날 `"YYYY-MM-DD"` | 스킬 |
 | `Comment` | 무엇에 관한 영상이고 결론이 무엇인지 한 구절 | 스킬 |
 | `URL` | `meta.json`의 `url` (재생 위치·재생목록 인자 없는 주소) | 스킬 |
-| `linked-bases` | 확실할 때만, 실제로 있는 base 이름. 아니면 비움 | 스킬 |
+| `linked-bases` | 확실할 때만, 실제로 있는 base 이름을 목록으로(`  - "[[X.base]]"`). 아니면 비움 | 스킬 |
 | `template-id` | `media-v1` | 스킬 |
 | `source-coverage` | `transcript-manual \| transcript-auto \| partial` | 스킬 |
 | `quality-status` | `ready \| review` (`partial`이면 `review`만) | 스킬 |
 | `publish` | 새 노트 `draft` | 사람 |
 
 - `source-coverage`: 사람이 올린 자막(`manual`)이면 `transcript-manual`, 자동 생성 자막(`auto`)이나 음성 받아쓰기(`whisper`)면 `transcript-auto`. 대본의 마지막 시각이 영상 길이보다 한참 앞에서 끝나거나, 받아쓰기에 빈 구간(`transcript.gaps`)이 있거나, 대본 일부만 읽었으면 `partial`.
-- 갱신할 때 스킬이 바꿔도 되는 키는 `Review-Date`, `source-coverage`, `quality-status`, `template-id`, `Topic`, `Comment`뿐이다. `Reading-Status`와 `publish`는 사람이 바꾼다.
+- 목록 속성 다섯 개(`Reading-Status`, `Read-Depth`, `Topic`, `linked-bases`, `Verified`)는 Obsidian에서 목록(multitext) 속성이다. 값이 있으면 항상 목록으로 쓴다: `키:` 다음 줄부터 값 하나에 한 줄씩 `  - 값`. 사람이 Obsidian에서 값을 고칠 때도 Obsidian이 이 형식으로 저장하므로, 처음부터 같은 형식이면 한 노트 안에서 형식이 바뀌지 않고, 값을 읽는 도구가 한 형식만 다루면 된다. 값이 없으면 `키:`만 둔다. `[[링크]]` 값은 따옴표로 감싼다(`  - "[[Architecture.base]]"`). 키워드에 `#`을 붙이지 않는다(YAML에서 주석이 된다).
+- 갱신할 때 스킬이 바꿔도 되는 키는 `Review-Date`, `source-coverage`, `quality-status`, `template-id`, `Topic`, `Comment`뿐이다. `Verified`, `Reading-Status`, `publish`는 사람이 바꾼다.
 
 ## 5. 전체 모양
 
@@ -123,12 +125,18 @@
 ```markdown
 ---
 type: lecture
-Reading-Status: "☑️ Not Started"
+Verified:
+  - ☑️ Not Started
+Reading-Status:
+  - ☑️ Not Started
 Speaker: "<주된 화자>"
 Channel: "<채널>"
 Published-Date: "<YYYY-MM-DD>"
 Video-Duration: "<HH:MM:SS>"
-Topic: "<키워드, 키워드, 키워드>"
+Topic:
+  - <키워드>
+  - <키워드>
+  - <키워드>
 Review-Date: "<YYYY-MM-DD>"
 Comment: "<무엇에 관한 영상이고 결론이 무엇인지 한 구절>"
 URL: "https://www.youtube.com/watch?v=<id>"

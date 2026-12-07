@@ -95,7 +95,7 @@ does not exist, stop and say so. Use whatever web and PDF tools the current harn
 
 - 학술 논문만 `type: paper`. AI 논문은 `$VAULT/Public/AI/Papers/`, 그 밖은 `$VAULT/Public/<domain>/`. 하위 폴더를 새로 만들지 않는다.
 - 파일 이름은 논문 제목(파일 이름에 못 쓰는 `/ : ? *` 등은 ` - `나 공백으로). 이미지는 노트 폴더의 `assets/<slug>/`.
-- 새 노트의 `Reading-Status`는 `"☑️ Not Started"`, `Read-Depth`는 비우고, `publish: draft`. 이 셋은 사람이 바꾼다.
+- 새 노트의 `Reading-Status`는 목록 `  - ☑️ Not Started`, `Read-Depth`는 비우고, `publish: draft`. 목록 속성(`Reading-Status`·`Read-Depth`·`Topic`·`linked-bases`)은 값이 있으면 항상 `  - 값` 목록으로 쓴다(note-spec 5절). 이 셋은 사람이 바꾼다.
 - `Category`·`linked-bases`·`Lab`은 확실할 때만 채우고 추측하지 않는다.
 
 ## References

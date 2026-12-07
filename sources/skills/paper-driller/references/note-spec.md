@@ -104,24 +104,24 @@ callout 바로 다음 줄을 비워야 한다. 비우지 않으면 다음 글이
 
 ## 5. frontmatter 17키
 
-정확히 이 순서, 한 줄에 `키: 값`, 중첩·목록 금지. 빈 값은 `키:`.
-예외: 사람이 Obsidian에서 목록 속성(`Reading-Status`, `Read-Depth`, `Topic`, `linked-bases`)을 고치면 Obsidian이 `키:` 다음 줄에 `  - 값` 목록으로 바꿔 저장한다. 검사기는 이 네 키에서만 이 목록 형식을 허용한다. 스킬이 새로 쓸 때는 한 줄로 쓰고, 다시 생성할 때 사람이 바꾼 값과 형식은 그대로 둔다.
+정확히 이 순서, 한 줄에 `키: 값`, 중첩 금지. 빈 값은 `키:`.
+예외: 목록 속성 다섯 개(`Reading-Status`, `Read-Depth`, `Topic`, `linked-bases`, `Verified`)는 Obsidian에서 목록(multitext) 속성이다. 값이 있으면 항상 목록으로 쓴다: `키:` 다음 줄부터 값 하나에 한 줄씩 `  - 값`. 사람이 Obsidian에서 값을 고칠 때도 Obsidian이 이 형식으로 저장하므로, 처음부터 같은 형식이면 한 노트 안에서 형식이 바뀌지 않고, 값을 읽는 도구가 한 형식만 다루면 된다. 값이 없으면 `키:`만 둔다. `[[링크]]` 값은 따옴표로 감싼다(`  - "[[Architecture.base]]"`). 키워드에 `#`을 붙이지 않는다(YAML에서 주석이 된다). 검사기는 `Reading-Status`, `Read-Depth`, `Topic`, `linked-bases`에서만 목록을 허용한다. `Topic`은 키워드 하나가 항목 하나여야 `[Topic:키워드]` 검색과 Bases의 `Topic.contains("키워드")`로 찾을 수 있다. 다시 생성할 때 사람이 바꾼 값은 그대로 둔다.
 frontmatter의 모든 `[[링크]]`는 실제로 있는 파일을 가리켜야 한다(검사기 `FM_LINK`).
 
 | 키 | 값 | 누가 정하나 |
 |---|---|---|
 | `type` | `paper` | 스킬 |
-| `Reading-Status` | 새 노트 `"☑️ Not Started"` | 사람 |
+| `Reading-Status` | 새 노트 `  - ☑️ Not Started` (목록) | 사람 |
 | `Read-Depth` | 새 노트는 비움 | 사람 |
 | `Author` | `"First Author et al."` | 스킬 |
 | `Journal/Conference` | 학회·저널, 없으면 `arXiv` | 스킬 |
 | `Published Year` | 네 자리 연도 | 스킬 |
-| `Topic` | 쉼표로 구분한 키워드 | 스킬 |
+| `Topic` | 키워드 3~6개, 한 줄에 하나씩 목록으로 | 스킬 |
 | `Review-Date` | 노트를 만든·고친 날 `"YYYY-MM-DD"` | 스킬 |
 | `Comment` | 문제 한 구절 + 결과 한 구절 | 스킬 |
 | `URL` | 원문 주소 하나(arXiv면 `https://arxiv.org/abs/<id>`) | 스킬 |
 | `Category` | 확실할 때만 | 스킬 |
-| `linked-bases` | 확실할 때만. `$VAULT/_wiki/bases/` 안에 실제로 있는 `.base` 이름만, 예 `"[[Architecture.base]]"`. 맞는 base가 없으면 비운다. 새 `.base`를 만들지 않는다 | 스킬 |
+| `linked-bases` | 확실할 때만, 목록으로. `$VAULT/_wiki/bases/` 안에 실제로 있는 `.base` 이름만, 예 `  - "[[Architecture.base]]"`. 맞는 base가 없으면 비운다. 새 `.base`를 만들지 않는다 | 스킬 |
 | `Lab` | 확실할 때만 | 스킬 |
 | `template-id` | `general-v2` | 스킬 |
 | `source-coverage` | `fulltext \| section-extract \| abstract-only \| unknown` | 스킬 |
@@ -155,17 +155,21 @@ frontmatter의 모든 `[[링크]]`는 실제로 있는 파일을 가리켜야 �
 ```markdown
 ---
 type: paper
-Reading-Status: "☑️ Not Started"
+Reading-Status:
+  - ☑️ Not Started
 Read-Depth:
 Author: "Mostafa Dehghani et al."
 Journal/Conference: "ICLR"
 Published Year: 2019
-Topic: "recurrence, adaptive computation"
+Topic:
+  - recurrence
+  - adaptive computation
 Review-Date: "2026-11-24"
 Comment: "Transformer에 깊이 방향 재귀를 넣어 일반화를 높임"
 URL: "https://arxiv.org/abs/1807.03819"
 Category: "Architecture"
-linked-bases: "[[Architecture.base]]"
+linked-bases:
+  - "[[Architecture.base]]"
 Lab:
 template-id: general-v2
 source-coverage: fulltext

@@ -126,9 +126,9 @@ python3 install.py skillmap run paper -- claude        # 논문 작업용 Claude
 
 `mine`, `day`, `night`는 설치할 패키지 목록이고, 세션을 열 때 선택할 수 있는 모드는 `day`와 `night`입니다. 프리셋에 들어 있는 패키지 중 선택한 하네스를 지원하는 항목이 설치됩니다.
 
-- **`mine` (21개)** — 아래 ‘내 스킬’ 표에서 Claude Code와 Codex를 지원하는 19개에 `dev-agents`, `research-agents`를 더합니다. Hermes 전용인 `lab-claude`와 `blog-publish`는 개별 설치할 수 있습니다.
-- **`day` (41개)** — `mine`에 `juhyeon-hooks`와 아래 외부 플러그인 6개를 더합니다. 외부 패키지로 `mattpocock-skills`, `taste-skill`, `k-dense`, `cloudflare-skills`, `document-skills`, `notebooklm`, `eli5`, `karpathy-guidelines`, `claude-official-skills`, `agent-browser`, `kordoc`, `find-skills`, `vercel-react-best-practices`가 들어갑니다.
-- **`night` (27개)** — `mine`에 `pstack`, `document-skills`, `notebooklm`, `agent-browser`, `kordoc`, `vercel-react-best-practices`를 더합니다.
+- **`mine` (22개)** — 아래 ‘내 스킬’ 표에서 Claude Code와 Codex를 지원하는 20개에 `dev-agents`, `research-agents`를 더합니다. Hermes 전용인 `lab-claude`와 `blog-publish`는 개별 설치할 수 있습니다.
+- **`day` (44개)** — `mine`에 `juhyeon-hooks`와 아래 외부 플러그인 6개를 더합니다. 외부 패키지로 `mattpocock-skills`, `taste-skill`, `k-dense`, `cloudflare-skills`, `document-skills`, `notebooklm`, `eli5`, `karpathy-guidelines`, `claude-official-skills`, `agent-browser`, `kordoc`, `find-skills`, `vercel-react-best-practices`, `herdr`, `herdr-spawn`이 들어갑니다.
+- **`night` (30개)** — `mine`에 `pstack`, `document-skills`, `notebooklm`, `agent-browser`, `kordoc`, `vercel-react-best-practices`, `herdr`, `herdr-spawn`을 더합니다.
 
 두 모드를 처음 준비할 때는 각 프리셋을 한 번씩 설치하세요. 나중에 `catalog.json`의 프리셋을 고쳤다면 `python3 install.py sync --mode day` 또는 `python3 install.py sync --mode night`로 해당 모드를 맞추세요.
 
@@ -171,7 +171,8 @@ CODEX_HOME="$(python3 install.py home night codex)" codex
 | `weekly-report-writer` | claude + codex | 프로젝트의 git 변경을 분석해 학술 형식 주간 연구 보고서를 쓴다. |
 | `autoresearch` | claude + codex | 변수 하나를 바꾸고 결과를 측정한다. 측정값에 따라 변경을 유지하거나 되돌리는 실험을 반복한다. |
 | `aha` | claude + codex | 깨달은 것 하나를 gbrain의 개념 페이지(`concepts/`)에 맥락·원래 이해와 함께 기록한다. 블로그 글은 요청할 때만 쓴다. |
-| `book-qa-note` | claude + codex | 책을 문답으로 배우는 Obsidian 책 노트를 만들고 문답 기록을 갱신한다. |
+| `book-note` | claude + codex | 책 1권의 Obsidian 책 노트를 만든다. 사람이 읽고 고친 뒤 Verified로 검수한다. |
+| `concept-note` | claude + codex | 개념 1개의 Obsidian 개념 노트를 쓰거나 고친다. frontmatter를 여섯 키로 통일하고 검사 스크립트로 확인한다. |
 | `media-note` | claude + codex | 영상·팟캐스트 1편으로 700단어 이내의 요약 노트(media-v1)를 만든다. 시각 링크가 달린 목차 표와 중심 키워드를 담는다. 자막이 없으면 음성을 받아쓴다(Apple Silicon). `uv` 필요. |
 | `vault-wiki` | claude + codex + hermes | Obsidian 노트 보관함을 바탕으로 질문에 답하고 결과를 위키에 반영한다. |
 | `korean-scholarship-search` | claude + codex | 한국장학재단·대학·재단·기업의 장학금 공고를 찾는다. |
@@ -196,26 +197,28 @@ CODEX_HOME="$(python3 install.py home night codex)" codex
 
 | 패키지 | 원작자 저장소 | 커밋 | 라이선스 | 포함 항목 |
 |---|---|---|---|---|
-| `taste-skill` | [Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill) | `84ff339` | MIT | brandkit, design-taste-frontend, full-output-enforcement, image-to-code, industrial-brutalist-ui, minimalist-ui, redesign-existing-projects, gpt-taste, high-end-visual-design, imagegen-frontend-web, stitch-design-taste |
-| `k-dense` | [K-Dense-AI/scientific-agent-skills](https://github.com/K-Dense-AI/scientific-agent-skills) | `a25cf9e` | MIT | autoskill, citation-management, latex-posters, literature-review, markdown-mermaid-writing, pptx-posters, research-grants, scientific-schematics, scientific-slides |
-| `pstack` | [cursor/plugins](https://github.com/cursor/plugins/tree/main/pstack) | `ae5650f` | MIT | `pstack/skills/` 전부 + subagent `poteto-agent`, `comment-sicko`. `night` 프리셋에 포함 |
-| `mattpocock-skills` | [mattpocock/skills](https://github.com/mattpocock/skills) | `4ae2317` | MIT | `skills/engineering/` 전부 + grill-me, grilling, handoff, teach, to-questionnaire, wait-what, writing-for-agents. `day` 프리셋에 포함 |
+| `taste-skill` | [Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill) | `952435f` | MIT | design-taste-frontend (tasteskill 2.5에서 원작자가 11개 스킬을 하나로 합침) |
+| `k-dense` | [K-Dense-AI/scientific-agent-skills](https://github.com/K-Dense-AI/scientific-agent-skills) | `4c84072` | MIT | autoskill, citation-management, latex-posters, literature-review, markdown-mermaid-writing, pptx-posters, research-grants, scientific-schematics, scientific-slides |
+| `pstack` | [cursor/plugins](https://github.com/cursor/plugins/tree/main/pstack) | `a19705b` | MIT | `pstack/skills/` 전부 + subagent `poteto-agent`, `comment-sicko`. `night` 프리셋에 포함 |
+| `mattpocock-skills` | [mattpocock/skills](https://github.com/mattpocock/skills) | `f72828b` | MIT | `skills/engineering/` 전부 + grill-me, grilling, handoff, teach, to-questionnaire, wait-what, writing-for-agents. `day` 프리셋에 포함 |
 | `superpowers` | [obra/superpowers](https://github.com/obra/superpowers) | `2ce8aa1` | MIT | `skills/` 전부 |
-| `cloudflare-skills` | [cloudflare/skills](https://github.com/cloudflare/skills) | `1a33048` | Apache-2.0 | `skills/` 전부 |
-| `document-skills` | [anthropics/skills](https://github.com/anthropics/skills) | `ca45fc4` | Anthropic 독점 라이선스 (원본 `LICENSE.txt`) | docx, pdf, pptx, xlsx |
-| `claude-official-skills` | [anthropics/claude-plugins-official](https://github.com/anthropics/claude-plugins-official) | `a7ba5b9` | Apache-2.0 | frontend-design, skill-creator, claude-automation-recommender |
-| `notebooklm` | [teng-lin/notebooklm-py](https://github.com/teng-lin/notebooklm-py) | `7db1000` | MIT | notebooklm |
+| `cloudflare-skills` | [cloudflare/skills](https://github.com/cloudflare/skills) | `47dfc2c` | Apache-2.0 | `skills/` 전부 |
+| `document-skills` | [anthropics/skills](https://github.com/anthropics/skills) | `c82f95b` | Anthropic 독점 라이선스 (원본 `LICENSE.txt`) | docx, pdf, pptx, xlsx |
+| `claude-official-skills` | [anthropics/claude-plugins-official](https://github.com/anthropics/claude-plugins-official) | `0222014` | Apache-2.0 | frontend-design, skill-creator, claude-automation-recommender |
+| `notebooklm` | [teng-lin/notebooklm-py](https://github.com/teng-lin/notebooklm-py) | `b24444b` | MIT | notebooklm |
 | `eli5` | [DreambigOu/ELI5](https://github.com/DreambigOu/ELI5) | `a766623` | MIT | eli5 |
-| `find-skills` | [vercel-labs/skills](https://github.com/vercel-labs/skills) | `773fb2c` | MIT | find-skills |
+| `find-skills` | [vercel-labs/skills](https://github.com/vercel-labs/skills) | `71e158f` | MIT | find-skills |
 | `vercel-react-best-practices` | [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills/tree/main/skills/react-best-practices) | `5a37a63` | MIT (README·SKILL.md에 표기, LICENSE 파일 없음) | vercel-react-best-practices (React·Next.js 성능 규칙 70개) |
-| `agent-browser` | [vercel-labs/agent-browser](https://github.com/vercel-labs/agent-browser) | `5868f7c` | Apache-2.0 | agent-browser (`npm install -g agent-browser && agent-browser install` 필요) |
-| `kordoc` | [chrisryugj/kordoc](https://github.com/chrisryugj/kordoc) | `6c17bf1` | MIT | kordoc (.hwp/.hwpx 읽기·쓰기, Node.js 20+ 필요) |
+| `agent-browser` | [vercel-labs/agent-browser](https://github.com/vercel-labs/agent-browser) | `0d418bb` | Apache-2.0 | agent-browser (`npm install -g agent-browser && agent-browser install` 필요) |
+| `kordoc` | [chrisryugj/kordoc](https://github.com/chrisryugj/kordoc) | `289ceea` | MIT | kordoc (.hwp/.hwpx 읽기·쓰기, Node.js 20+ 필요) |
+| `herdr` | [herdrdev/herdr](https://github.com/herdrdev/herdr) | `2ecf19a` (v0.9.5) | Apache-2.0 | herdr (Herdr pane·탭·에이전트 제어, herdr CLI 필요) |
+| `herdr-spawn` | [mateo-di/herdr-spawn](https://github.com/mateo-di/herdr-spawn) | `958f25d` | MIT | herdr-spawn (Claude Code·Codex를 옆 Herdr pane이나 lane 탭에 띄우고 조율). 원작자의 Claude 플러그인 hook(Stop 유지, `/coordinator`)은 설치하지 않음. herdr 0.9.1+와 jq 필요 |
 | `rea` | [morluto/rea](https://github.com/morluto/rea) | `144843c` | MIT | reverse-engineer-anything + `rea` MCP 서버 (`npm install --global rea-agents` 필요) |
 | `karpathy-guidelines` | [forrestchang/andrej-karpathy-skills](https://github.com/forrestchang/andrej-karpathy-skills) | `2c60614` | 원본에 명시되지 않음 | CLAUDE.md → 전역 지침 |
 
 외부 스킬과 플러그인의 저작권과 라이선스는 각 원작자에게 있습니다. `document-skills`도 설치하는 기기에서 Anthropic 저장소로부터 직접 받습니다.
 
-설치기는 받은 원본을 보존합니다. `pstack`처럼 스킬 폴더 밖의 문서를 가리키는 경우, 해당 링크를 절대 경로로 바꾼 사본을 `~/.agent-skills/overlays/rebased/`에 만듭니다. 이름으로 호출할 때만 실행할 Codex 스킬은 사본의 `agents/openai.yaml`에 `allow_implicit_invocation: false`를 설정합니다.
+설치기는 받은 원본을 보존합니다. `pstack`처럼 스킬 폴더 밖의 문서를 가리키는 경우, 해당 링크를 절대 경로로 바꾼 사본을 `~/.agent-skills/overlays/rebased/`에 만듭니다. 이름으로 호출할 때만 실행할 Codex 스킬은 사본의 `agents/openai.yaml`에 `allow_implicit_invocation: false`를 설정합니다. 이 사본의 `SKILL.md`는 링크가 아닌 실제 파일로 복사합니다. Codex는 `SKILL.md`가 symlink인 스킬을 경고 없이 건너뛰기 때문입니다.
 
 ### 외부 플러그인
 
@@ -251,7 +254,7 @@ CODEX_HOME="$(python3 install.py home night codex)" codex
 - paper-banana 엔진 갱신 절차: upstream을 clone해 새 태그 위에 위 로컬 수정을 다시 얹고, upstream 테스트 전체와 `engine/tests/test_local_vlm_targets.py`를 돌립니다. v0.3.0에서는 upstream 자체 실패 7건(환경 의존)이 수정 전후 같았습니다. snapshot에는 `paperbanana/ mcp_server/ prompts/ data/ configs/ pyproject.toml server.json LICENSE README.md .env.example`만 넣고, `uv lock` 뒤 `uv sync --extra mcp --extra pdf`로 실행 환경을 다시 만듭니다.
 - 이력은 git으로 관리합니다. 각 skill의 SKILL.md에는 실행에 필요한 내용만 둡니다.
 - claude-for-dslab 저장소에는 LICENSE 파일이 없습니다. 이 저장소를 공개 배포 기준으로 쓸 때는 원작자에게 사용 조건을 확인하는 것이 안전합니다.
-- 직접 만든 것: aha, blog-publish, book-qa-note, ditto-writer, gist-library-room-booking, lab-claude, media-note, paper-driller, paper-radar, paper-understand, research-deck, research-proposal, vault-wiki, latex-publication의 subagent 3개. 각 skill 파일과 위 upstream들, 설치된 외부 저장소 16개를 비교해 겹치는 내용을 찾지 못한 것을 근거로 했습니다.
+- 직접 만든 것: aha, blog-publish, book-note, concept-note, ditto-writer, gist-library-room-booking, lab-claude, media-note, paper-driller, paper-radar, paper-understand, research-deck, research-proposal, vault-wiki, latex-publication의 subagent 3개. 각 skill 파일과 위 upstream들, 설치된 외부 저장소 16개를 비교해 겹치는 내용을 찾지 못한 것을 근거로 했습니다.
 
 ## 내 스킬 추가하기
 

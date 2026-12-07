@@ -363,7 +363,8 @@ def wanted(env, pkg, sub):
 def explicit_overlay(env, src):
     """Codex reads agents/openai.yaml, not SKILL.md's disable-model-invocation. For skills that
     should only run when called by name, build a twin of the upstream folder (links to every
-    upstream file) plus an agents/openai.yaml with allow_implicit_invocation: false."""
+    upstream file) plus an agents/openai.yaml with allow_implicit_invocation: false.
+    SKILL.md is copied, not linked: Codex silently skips a skill whose SKILL.md is a symlink."""
     vendor = env.state_dir / "vendor"
     base = vendor if vendor in src.parents else env.state_dir / "overlays"  # src may be a rebased twin
     overlay = env.state_dir / "overlays" / "codex-explicit" / src.relative_to(base)
@@ -378,6 +379,13 @@ def explicit_overlay(env, src):
         if entry.name == "agents":
             continue
         link = overlay / entry.name
+        if entry.name == "SKILL.md":
+            text = entry.read_text(encoding="utf-8")
+            if link.is_symlink() or not link.is_file() or link.read_text(encoding="utf-8") != text:
+                if lexists(link):
+                    remove_path(link)
+                link.write_text(text, encoding="utf-8")
+            continue
         if not (link.is_symlink() and os.readlink(str(link)) == str(entry)):
             if lexists(link):
                 remove_path(link)

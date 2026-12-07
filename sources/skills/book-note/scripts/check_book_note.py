@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check Q&A-style book notes (Obsidian vault, Public/Books) against the observed format.
+"""Check book notes (Obsidian vault, Public/Books; skill book-note) against the note format.
 
 Read-only. Standard library only.
 
@@ -8,8 +8,13 @@ Usage:
   check_book_note.py --scan "<vault>/Public/Books"      # every .md under the folder
   options: --quiet (only FAIL/WARN lines), --no-style (hide separator/style warnings)
 
-A file is treated as a Q&A book note when its linked-bases contain [[QA-Books.base]] or
-[[SNU-100.base]], or its body has the "> 공부 방식:" line. Other files are reported as SKIP.
+A file is treated as a book note when its linked-bases contain [[QA-Books.base]] or
+[[SNU-100.base]], or its body has the "> 정리 방식:" line (or the older "> 공부 방식:").
+Other files are reported as SKIP.
+
+Format since 2026-12-06: type: book first, then Verified, Reading-Status (human-owned).
+Notes written before that have a "## 문답 기록" section where new notes have "## 내 메모";
+both are accepted. The old head quote ("> 공부 방식:", "> 정리한 날짜:") was removed from all notes.
 
 Exit code: 0 = no FAIL, 1 = at least one FAIL, 2 = usage error.
 """
@@ -19,10 +24,12 @@ import sys
 from pathlib import Path
 
 SNU_DIR_NAME = "서울대 권장도서 100선"
-KEYS_SNU = ["Reading-Status", "Author", "Topic", "Comment", "URL", "linked-bases",
-            "SNU-No", "Start-Date", "End-date", "type"]
+KEYS_SNU = ["type", "Verified", "Reading-Status", "Author", "Topic", "Comment", "URL", "linked-bases",
+            "SNU-No", "Start-Date", "End-date"]
 KEYS_QA = [k for k in KEYS_SNU if k != "SNU-No"]
-H2_ORDER = ["이 책의 핵심", "목차", "장별 핵심", "문답 기록", "출처와 불확실한 점"]
+H2_ORDER = ["이 책의 핵심", "목차", "장별 핵심", "내 메모", "출처와 불확실한 점"]
+MEMO_OLD = "문답 기록"  # notes before 2026-12-06 have this where new notes have "내 메모"
+HEAD_RE = re.compile(r"^> (정리|공부) 방식:")
 READING_STATUS = {"☑️ Not Started", "▶️ In progress", "✅ Done"}
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 QUOTE_CALLOUT = re.compile(r"^> \[!quote\] 저자가 가장 하고 싶은 말")
@@ -118,12 +125,12 @@ def check(path, style=True, snu_seen=None):
     fmd = dict(fm or [])
     bases = as_list(fmd.get("linked-bases"))
     is_qa = (any(b in ("[[QA-Books.base]]", "[[SNU-100.base]]") for b in bases)
-             or any(l.startswith("> 공부 방식:") for l in lines))
+             or any(HEAD_RE.match(l) for l in lines))
     if fm is None:
-        return ("SKIP", [("INFO", "frontmatter 없음 — 문답 책 노트가 아님")]) if not is_qa else \
+        return ("SKIP", [("INFO", "frontmatter 없음 — 책 노트가 아님")]) if not is_qa else \
                ("FAIL", [("FAIL", "frontmatter 없음")])
     if not is_qa:
-        return "SKIP", [("INFO", "QA-Books/SNU-100 base도 '공부 방식' 줄도 없음 — 문답 책 노트가 아님")]
+        return "SKIP", [("INFO", "QA-Books/SNU-100 base도 '정리 방식' 줄도 없음 — 책 노트가 아님")]
 
     # ---------- frontmatter ----------
     keys = [k for k, _ in fm]
@@ -142,17 +149,19 @@ def check(path, style=True, snu_seen=None):
         add("FAIL", "frontmatter 키 순서가 다르다: " + " → ".join(ordered)
             + "  (기대: " + " → ".join(expected) + ")")
 
-    if fmd.get("type") != "project":
-        add("FAIL", f"type은 project여야 한다 (현재: {fmd.get('type')!r})")
-    rs = as_list(fmd.get("Reading-Status"))
-    if not rs:
-        add("FAIL", "Reading-Status가 비어 있다 (새 노트는 ☑️ Not Started)")
-    else:
-        if not isinstance(fmd.get("Reading-Status"), list):
-            add("WARN", "Reading-Status는 기존 노트처럼 YAML 리스트(  - ☑️ Not Started)로 쓴다")
-        for v in rs:
+    if fmd.get("type") != "book":
+        add("FAIL", f"type은 book이어야 한다 (현재: {fmd.get('type')!r})")
+    for k in ("Verified", "Reading-Status"):
+        vals = as_list(fmd.get(k))
+        if not vals:
+            add("FAIL", f"{k}가 비어 있다 (새 노트는 ☑️ Not Started)")
+            continue
+        if not isinstance(fmd.get(k), list):
+            add("WARN", f"{k}는 YAML 리스트(  - ☑️ Not Started)로 쓴다")
+        for v in vals:
             if v not in READING_STATUS:
-                add("WARN", f"Reading-Status 값이 관찰된 값이 아니다: {v!r}")
+                add("WARN", f"{k} 값이 관찰된 값이 아니다: {v!r}")
+    rs = as_list(fmd.get("Reading-Status"))
     for k in ("Author", "Topic"):
         if not as_list(fmd.get(k)):
             add("FAIL", f"{k}가 비어 있다")
@@ -201,15 +210,15 @@ def check(path, style=True, snu_seen=None):
         add("FAIL", f"H1(# 제목 (저자))이 정확히 1개여야 한다 (현재 {len(h1)}개)")
     elif not re.search(r"\(.+\)\s*$", h1[0]):
         add("WARN", "H1은 '# 제목 (저자 한국어 이름)' 꼴이 보통이다")
-    if not any(l.startswith("> 공부 방식:") for l in lines):
-        add("WARN", "머리 인용문 '> 공부 방식: …' 줄이 없다")
-    if not any(re.match(r"^> (정리한|공부한) 날짜: \d{4}-\d{2}-\d{2}", l) for l in lines):
-        add("WARN", "머리 인용문 '> 정리한 날짜: YYYY-MM-DD (아직 문답 전)' 또는 '> 공부한 날짜:' 줄이 없다")
+    if any(HEAD_RE.match(l) or re.match(r"^> (정리한|공부한) 날짜:", l) for l in lines):
+        add("WARN", "H1 아래 머리 인용문(공부 방식·정리 날짜)은 2026-12-06부터 넣지 않는다")
     if not any(l.startswith("| 항목 |") for l in lines):  # 두 권 묶음은 '| 항목 | 책A | 책B |'
         add("WARN", "서지 표(| 항목 | 내용 |)가 없다")
 
-    secs = sections(lines)
+    secs = [(("내 메모" if t == MEMO_OLD else t), s, e) for t, s, e in sections(lines)]
     titles = [t for t, _, _ in secs]
+    if titles.count("내 메모") > 1:
+        add("FAIL", "'## 내 메모'와 '## 문답 기록'이 둘 다 있다")
     pos = [titles.index(h) if h in titles else -1 for h in H2_ORDER]
     absent = [h for h, p in zip(H2_ORDER, pos) if p < 0]
     if absent:
@@ -252,35 +261,26 @@ def check(path, style=True, snu_seen=None):
                 nxt = c[i + 1] if i + 1 < len(c) else ""
                 if not nxt.startswith("> ") or not nxt[2:].strip():
                     add("FAIL", f"'저자가 가장 하고 싶은 말' callout 다음 줄에 한 문장이 없다 (장별 핵심 {i + 1}번째 줄)")
-    sessions = []
-    if "문답 기록" in sec:
-        c = content("문답 기록")
+    sessions = []  # dated subsections, only in older notes' "## 문답 기록"
+    if "내 메모" in sec:
+        c = content("내 메모")
         for l in c:
             if l.startswith("### "):
                 t = l[4:].strip()
                 if DATE_RE.match(t):
                     sessions.append(t)
-                else:
-                    add("FAIL", f"문답 기록의 소절 제목은 '### YYYY-MM-DD'여야 한다: {t!r}")
         if sessions != sorted(sessions):
-            add("WARN", "문답 기록 날짜가 오래된 순서가 아니다")
+            add("WARN", "메모의 날짜 소절이 오래된 순서가 아니다")
     if "출처와 불확실한 점" in sec:
         if not any(l.strip() for l in content("출처와 불확실한 점")):
             add("FAIL", "출처와 불확실한 점이 비어 있다")
 
     # ---------- status consistency (warn only; status is human-owned) ----------
-    start = fmd.get("Start-Date")
     end = fmd.get("End-date")
-    if sessions and not start:
-        add("WARN", f"문답 기록({sessions[0]})이 있는데 Start-Date가 비어 있다")
-    if start and sessions and unquote(start) != sessions[0]:
-        add("WARN", f"Start-Date({unquote(start)})가 첫 문답 날짜({sessions[0]})와 다르다")
     if "✅ Done" in rs and not end:
         add("WARN", "Reading-Status가 ✅ Done인데 End-date가 비어 있다")
     if end and "✅ Done" not in rs:
         add("WARN", "End-date가 있는데 Reading-Status가 ✅ Done이 아니다")
-    if has_snu and sessions and "[[QA-Books.base]]" not in bases:
-        add("WARN", "문답을 시작한 100선 책인데 [[QA-Books.base]]가 없다 (이기적 유전자 선례)")
 
     # ---------- style ----------
     if style:

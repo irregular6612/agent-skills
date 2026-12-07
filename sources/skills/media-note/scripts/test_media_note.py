@@ -14,6 +14,7 @@ import media_note as mn  # noqa: E402
 U = "https://www.youtube.com/watch?v=abc"
 GOOD = f"""---
 type: lecture
+Verified: "☑️ Not Started"
 Reading-Status: "☑️ Not Started"
 Speaker: "A Speaker"
 Channel: "A Channel"
@@ -125,7 +126,7 @@ class CheckTest(unittest.TestCase):
     def test_previous_keeps_memo_and_human_keys(self):
         old = GOOD.replace("> [!memo] 메모", "> [!memo] 메모\n> 내가 쓴 줄").replace('"☑️ Not Started"', '"✅ Done"')
         self.assertEqual(codes(check(GOOD, old)), {"PREVIOUS"})
-        self.assertEqual(len(check(GOOD, old)), 2)
+        self.assertEqual(len(check(GOOD, old)), 3)  # Verified, Reading-Status, memo
         self.assertEqual(check(old, old), [])
 
 
