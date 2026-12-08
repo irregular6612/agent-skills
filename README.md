@@ -127,7 +127,7 @@ python3 install.py skillmap run paper -- claude        # 논문 작업용 Claude
 `mine`, `day`, `night`는 설치할 패키지 목록이고, 세션을 열 때 선택할 수 있는 모드는 `day`와 `night`입니다. 프리셋에 들어 있는 패키지 중 선택한 하네스를 지원하는 항목이 설치됩니다.
 
 - **`mine` (22개)** — 아래 ‘내 스킬’ 표에서 Claude Code와 Codex를 지원하는 20개에 `dev-agents`, `research-agents`를 더합니다. Hermes 전용인 `lab-claude`와 `blog-publish`는 개별 설치할 수 있습니다.
-- **`day` (44개)** — `mine`에 `juhyeon-hooks`와 아래 외부 플러그인 6개를 더합니다. 외부 패키지로 `mattpocock-skills`, `taste-skill`, `k-dense`, `cloudflare-skills`, `document-skills`, `notebooklm`, `eli5`, `karpathy-guidelines`, `claude-official-skills`, `agent-browser`, `kordoc`, `find-skills`, `vercel-react-best-practices`, `herdr`, `herdr-spawn`이 들어갑니다.
+- **`day` (45개)** — `mine`에 `juhyeon-hooks`와 아래 외부 플러그인 6개를 더합니다. 외부 패키지로 `mattpocock-skills`, `taste-skill`, `impeccable`, `k-dense`, `cloudflare-skills`, `document-skills`, `notebooklm`, `eli5`, `karpathy-guidelines`, `claude-official-skills`, `agent-browser`, `kordoc`, `find-skills`, `vercel-react-best-practices`, `herdr`, `herdr-spawn`이 들어갑니다.
 - **`night` (30개)** — `mine`에 `pstack`, `document-skills`, `notebooklm`, `agent-browser`, `kordoc`, `vercel-react-best-practices`, `herdr`, `herdr-spawn`을 더합니다.
 
 두 모드를 처음 준비할 때는 각 프리셋을 한 번씩 설치하세요. 나중에 `catalog.json`의 프리셋을 고쳤다면 `python3 install.py sync --mode day` 또는 `python3 install.py sync --mode night`로 해당 모드를 맞추세요.
@@ -197,7 +197,8 @@ CODEX_HOME="$(python3 install.py home night codex)" codex
 
 | 패키지 | 원작자 저장소 | 커밋 | 라이선스 | 포함 항목 |
 |---|---|---|---|---|
-| `taste-skill` | [Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill) | `952435f` | MIT | design-taste-frontend (tasteskill 2.5에서 원작자가 11개 스킬을 하나로 합침) |
+| `taste-skill` | [Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill) | `952435f` | MIT | design-taste-frontend (tasteskill 2.5에서 원작자가 11개 스킬을 하나로 합침). impeccable과 같은 요청을 두고 겹치지 않도록 이름으로 부를 때만 실행됨(`/design-taste-frontend`) |
+| `impeccable` | [pbakaus/impeccable](https://github.com/pbakaus/impeccable) | `179c391` (skill-v4.13.2) | Apache-2.0 | impeccable (`/impeccable shape·critique·audit·polish·bolder…` 등 하위 명령으로 웹·앱 화면 설계·점검·다듬기). 처음 실행할 때 원작자 GitHub releases에서 엔진 실행 파일을 `~/.impeccable`에 받음. 편집 때마다 도는 검사 hook은 설치하지 않으며 프로젝트마다 `/impeccable hooks on`으로 켬 |
 | `k-dense` | [K-Dense-AI/scientific-agent-skills](https://github.com/K-Dense-AI/scientific-agent-skills) | `4c84072` | MIT | autoskill, citation-management, latex-posters, literature-review, markdown-mermaid-writing, pptx-posters, research-grants, scientific-schematics, scientific-slides |
 | `pstack` | [cursor/plugins](https://github.com/cursor/plugins/tree/main/pstack) | `a19705b` | MIT | `pstack/skills/` 전부 + subagent `poteto-agent`, `comment-sicko`. `night` 프리셋에 포함 |
 | `mattpocock-skills` | [mattpocock/skills](https://github.com/mattpocock/skills) | `f72828b` | MIT | `skills/engineering/` 전부 + grill-me, grilling, handoff, teach, to-questionnaire, wait-what, writing-for-agents. `day` 프리셋에 포함 |

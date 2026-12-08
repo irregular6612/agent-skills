@@ -73,6 +73,7 @@
       "research-agents",
       "juhyeon-hooks",
       "taste-skill",
+      "impeccable",
       "k-dense",
       "cloudflare-skills",
       "document-skills",
@@ -672,7 +673,7 @@
       "id": "taste-skill",
       "group": "external",
       "title": "taste-skill (Leonxlnx) — frontend design taste",
-      "description": "design-taste-frontend (tasteskill 2.5): one anti-slop frontend skill with a browser checker and finish gate",
+      "description": "design-taste-frontend (tasteskill 2.5): one anti-slop frontend skill with a browser checker and finish gate. Runs only when called by name (/design-taste-frontend), so it does not compete with impeccable for design requests.",
       "source": {
         "repo": "Leonxlnx/taste-skill",
         "ref": "952435f63acece7d2fcb4b4d3c1786c1c43603e0",
@@ -684,6 +685,34 @@
           "path": "skills/taste-skill",
           "harness": [
             "claude",
+            "codex"
+          ]
+        }
+      ],
+      "explicit_only": true
+    },
+    {
+      "id": "impeccable",
+      "group": "external",
+      "title": "impeccable (pbakaus) — frontend design vocabulary",
+      "description": "impeccable 4.13: one skill with sub-commands (shape, critique, audit, polish, bolder, quieter, animate, typeset, layout, harden, document, live and more) for designing, reviewing and refining any frontend, including app UI and native screens. Its launcher downloads a self-contained engine binary from the upstream GitHub releases into ~/.impeccable on first run. The optional edit-time detector hook is not installed; turn it on per project with /impeccable hooks on.",
+      "source": {
+        "repo": "pbakaus/impeccable",
+        "ref": "179c3919db60d1b097268e241c96cd198698a929",
+        "license": "Apache-2.0"
+      },
+      "skills": [
+        {
+          "name": "impeccable",
+          "path": ".claude/skills/impeccable",
+          "harness": [
+            "claude"
+          ]
+        },
+        {
+          "name": "impeccable",
+          "path": ".agents/skills/impeccable",
+          "harness": [
             "codex"
           ]
         }

@@ -83,6 +83,25 @@ class Overlay(Sandbox):
         self.assertNotIn("allow_implicit_invocation: true", yaml)
         self.assertEqual(src.joinpath("agents", "openai.yaml").read_text().count("true"), 1)  # upstream untouched
 
+    def test_explicit_only_overlay_also_stops_claude_auto_invocation(self):
+        sys.path.insert(0, str(REPO))
+        import install, argparse
+        os.environ["AGENT_SKILLS_STATE"] = str(self.home / ".agent-skills")
+        try:
+            env = install.Env(argparse.Namespace(harness="claude", dry_run=False, force=False, mode=None, method=None))
+        finally:
+            del os.environ["AGENT_SKILLS_STATE"]
+        src = self.home / ".agent-skills" / "vendor" / "o__r" / "abc" / "skills" / "y"
+        src.mkdir(parents=True)
+        upstream = "---\nname: y\ndisable-model-invocation: false\nhooks:\n  Stop:\n    - hooks: []\n---\nbody\n"
+        (src / "SKILL.md").write_text(upstream)
+        out = install.explicit_overlay(env, src, claude=True)
+        self.assertEqual((out / "SKILL.md").read_text(),
+                         "---\nname: y\nhooks:\n  Stop:\n    - hooks: []\ndisable-model-invocation: true\n---\nbody\n")
+        self.assertIn("allow_implicit_invocation: false", (out / "agents" / "openai.yaml").read_text())
+        self.assertEqual((src / "SKILL.md").read_text(), upstream)  # upstream untouched
+        self.assertNotEqual(out, install.explicit_overlay(env, src))  # pstack's Codex-only twins stay apart
+
 
 class DependencyCheck(Sandbox):
     def env(self, harness="claude"):

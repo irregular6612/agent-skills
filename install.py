@@ -360,14 +360,25 @@ def wanted(env, pkg, sub):
     return declared, glob, patterns, files
 
 
-def explicit_overlay(env, src):
+def no_auto_invocation(text):
+    """SKILL.md text with disable-model-invocation: true as the last frontmatter key."""
+    m = re.match(r"(?s)---\n(.*?\n)---\n", text)
+    if not m:
+        return text
+    keys = re.sub(r"(?m)^disable-model-invocation:.*\n", "", m.group(1))
+    return "---\n" + keys + "disable-model-invocation: true\n---\n" + text[m.end():]
+
+
+def explicit_overlay(env, src, claude=False):
     """Codex reads agents/openai.yaml, not SKILL.md's disable-model-invocation. For skills that
     should only run when called by name, build a twin of the upstream folder (links to every
     upstream file) plus an agents/openai.yaml with allow_implicit_invocation: false.
-    SKILL.md is copied, not linked: Codex silently skips a skill whose SKILL.md is a symlink."""
+    SKILL.md is copied, not linked: Codex silently skips a skill whose SKILL.md is a symlink.
+    claude=True (explicit_only packages) also sets disable-model-invocation: true in the copy,
+    so one twin serves both harnesses; it lives apart from the Codex-only twins."""
     vendor = env.state_dir / "vendor"
     base = vendor if vendor in src.parents else env.state_dir / "overlays"  # src may be a rebased twin
-    overlay = env.state_dir / "overlays" / "codex-explicit" / src.relative_to(base)
+    overlay = env.state_dir / "overlays" / ("explicit" if claude else "codex-explicit") / src.relative_to(base)
     if env.dry or not src.is_dir():
         return overlay
     overlay.mkdir(parents=True, exist_ok=True)
@@ -381,6 +392,8 @@ def explicit_overlay(env, src):
         link = overlay / entry.name
         if entry.name == "SKILL.md":
             text = entry.read_text(encoding="utf-8")
+            if claude:
+                text = no_auto_invocation(text)
             if link.is_symlink() or not link.is_file() or link.read_text(encoding="utf-8") != text:
                 if lexists(link):
                     remove_path(link)
@@ -546,9 +559,11 @@ def expand(env, cat, selection):
             u.mode = env.target_mode
         if u.kind == "path" and u.origin != "own" and u.dest.startswith("skills/"):
             u.src = rebase_links(env, u.src)
-        if (u.kind == "path" and u.harness == "codex" and u.dest.startswith("skills/")
-                and cat["by_id"][u.package].get("codex_explicit_only") and u.origin != "own"):
-            u.src = explicit_overlay(env, u.src)
+        if u.kind == "path" and u.dest.startswith("skills/") and u.origin != "own":
+            if cat["by_id"][u.package].get("explicit_only"):
+                u.src = explicit_overlay(env, u.src, claude=True)
+            elif u.harness == "codex" and cat["by_id"][u.package].get("codex_explicit_only"):
+                u.src = explicit_overlay(env, u.src)
     return units
 
 
