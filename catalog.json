@@ -50,6 +50,7 @@
       "aside-browser"
     ],
     "day": [
+      "fable-review",
       "ditto-writer",
       "iterative-academic-writer",
       "paper-radar",
@@ -97,6 +98,7 @@
       "herdr-spawn"
     ],
     "night": [
+      "fable-review",
       "ditto-writer",
       "iterative-academic-writer",
       "paper-radar",
@@ -130,6 +132,24 @@
     ]
   },
   "packages": [
+    {
+      "id": "fable-review",
+      "group": "mine",
+      "title": "fable-review",
+      "description": "Fable reviews in a visible Herdr pane in the current tab.",
+      "items": [
+        {
+          "harness": "claude",
+          "dest": "skills/fable-review",
+          "src": "sources/skills/fable-review"
+        },
+        {
+          "harness": "codex",
+          "dest": "skills/fable-review",
+          "src": "sources/skills/fable-review"
+        }
+      ]
+    },
     {
       "id": "ditto-writer",
       "group": "mine",

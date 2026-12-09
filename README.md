@@ -126,9 +126,9 @@ python3 install.py skillmap run paper -- claude        # 논문 작업용 Claude
 
 `mine`, `day`, `night`는 설치할 패키지 목록이고, 세션을 열 때 선택할 수 있는 모드는 `day`와 `night`입니다. 프리셋에 들어 있는 패키지 중 선택한 하네스를 지원하는 항목이 설치됩니다.
 
-- **`mine` (22개)** — 아래 ‘내 스킬’ 표에서 Claude Code와 Codex를 지원하는 20개에 `dev-agents`, `research-agents`를 더합니다. Hermes 전용인 `lab-claude`와 `blog-publish`는 개별 설치할 수 있습니다.
-- **`day` (45개)** — `mine`에 `juhyeon-hooks`와 아래 외부 플러그인 6개를 더합니다. 외부 패키지로 `mattpocock-skills`, `taste-skill`, `impeccable`, `k-dense`, `cloudflare-skills`, `document-skills`, `notebooklm`, `eli5`, `karpathy-guidelines`, `claude-official-skills`, `agent-browser`, `kordoc`, `find-skills`, `vercel-react-best-practices`, `herdr`, `herdr-spawn`이 들어갑니다.
-- **`night` (30개)** — `mine`에 `pstack`, `document-skills`, `notebooklm`, `agent-browser`, `kordoc`, `vercel-react-best-practices`, `herdr`, `herdr-spawn`을 더합니다.
+- **`mine` (22개)** — 아래 ‘내 스킬’ 표에서 Claude Code와 Codex를 지원하는 20개에 `dev-agents`, `research-agents`를 더합니다. Hermes 전용인 `lab-claude`와 `blog-publish`는 개별 설치할 수 있습니다. `fable-review`는 `herdr-spawn`이 있어야 해서 `day`와 `night`에만 들어갑니다.
+- **`day` (46개)** — `mine`에 `juhyeon-hooks`, `fable-review`와 아래 외부 플러그인 6개를 더합니다. 외부 패키지로 `mattpocock-skills`, `taste-skill`, `impeccable`, `k-dense`, `cloudflare-skills`, `document-skills`, `notebooklm`, `eli5`, `karpathy-guidelines`, `claude-official-skills`, `agent-browser`, `kordoc`, `find-skills`, `vercel-react-best-practices`, `herdr`, `herdr-spawn`이 들어갑니다.
+- **`night` (31개)** — `mine`에 `fable-review`, `pstack`, `document-skills`, `notebooklm`, `agent-browser`, `kordoc`, `vercel-react-best-practices`, `herdr`, `herdr-spawn`을 더합니다.
 
 두 모드를 처음 준비할 때는 각 프리셋을 한 번씩 설치하세요. 나중에 `catalog.json`의 프리셋을 고쳤다면 `python3 install.py sync --mode day` 또는 `python3 install.py sync --mode night`로 해당 모드를 맞추세요.
 
@@ -173,6 +173,7 @@ CODEX_HOME="$(python3 install.py home night codex)" codex
 | `aha` | claude + codex | 깨달은 것 하나를 gbrain의 개념 페이지(`concepts/`)에 맥락·원래 이해와 함께 기록한다. 블로그 글은 요청할 때만 쓴다. |
 | `book-note` | claude + codex | 책 1권의 Obsidian 책 노트를 만든다. 사람이 읽고 고친 뒤 Verified로 검수한다. |
 | `concept-note` | claude + codex | 개념 1개의 Obsidian 개념 노트를 쓰거나 고친다. frontmatter를 여섯 키로 통일하고 검사 스크립트로 확인한다. |
+| `fable-review` | claude + codex | Fable에게 글·코드 리뷰를 맡기고, 리뷰어를 지금 Herdr 탭의 옆 pane에 띄워 보이게 한다. `herdr-spawn`의 실행 스크립트를 쓴다. |
 | `media-note` | claude + codex | 영상·팟캐스트 1편으로 700단어 이내의 요약 노트(media-v1)를 만든다. 시각 링크가 달린 목차 표와 중심 키워드를 담는다. 자막이 없으면 음성을 받아쓴다(Apple Silicon). `uv` 필요. |
 | `vault-wiki` | claude + codex + hermes | Obsidian 노트 보관함을 바탕으로 질문에 답하고 결과를 위키에 반영한다. |
 | `korean-scholarship-search` | claude + codex | 한국장학재단·대학·재단·기업의 장학금 공고를 찾는다. |
