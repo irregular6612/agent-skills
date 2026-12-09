@@ -446,6 +446,22 @@ def rebase_links(env, src):
     rewrites = {}
     for rel, text in skill_files(src):
         new = RELATIVE_LINK.sub(lambda m: absolute(rel, m), text)
+        if rel == "SKILL.md" and src.name in {"herdr", "herdr-spawn"}:
+            # Pixel HQ is an additional local herdr-core frontend. Keep vendor files pristine.
+            bridge = Path.home() / ".hermes/plugins/pixel-hq/tools/hermes-pane"
+            if bridge.is_file():
+                end = new.index("\n---", 3) + 4
+                note = ("\n\n## Hermes Desktop (Pixel HQ)\n\n"
+                        "For a pane or tab requested in Hermes, use Pixel HQ's installed herdr-core launcher "
+                        "before applying the native Herdr surface checks below. This also applies inside "
+                        "a core terminal labelled hermes_workspace=1 (hc get the inherited HC_TERMINAL_ID). "
+                        "Run `~/.hermes/plugins/pixel-hq/tools/hermes-pane <claude|claude-juhyeon|codex> "
+                        "[--model MODEL] [--brief FILE] [--cwd PROJECT]`. A pane is a new editable "
+                        "Hermes workspace tab. The launcher uses an inherited parent when available, or opens "
+                        "a project terminal when the caller explicitly requests Hermes from outside. "
+                        "Use the returned address with hc for that terminal. Native Herdr layouts and lanes "
+                        "continue to use the instructions below.\n")
+                new = new[:end] + note + new[end:]
         if new != text:
             rewrites[rel] = new
     if not rewrites:
